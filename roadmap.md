@@ -32,6 +32,7 @@ Une ligne par chantier. Un chantier terminé passe dans **Réalisés**, avec un 
 | Paperless-ngx : Tika et Gotenberg, puis import en masse | Documents Office des exports Google Drive ; environ 0,5 Go de RAM au repos | [Paperless-ngx](/services/paperless) |
 | Paperless-ngx : alerte Ntfy sur échec d'ingestion | Paperless ne notifie pas ses échecs ; alerte Grafana sur Loki | [Paperless-ngx](/services/paperless) |
 | Montage de l'extension du rack | Impression terminée | [Labrax](/infrastructure/labrax) |
+| HomeFlix : qbit_manage | Un film supprimé dans Radarr ou Sonarr reste en partage. Décompter les liens vers la bibliothèque seulement (racine `downloads/`, copies cross-seed comprises) ; traiter les 142 torrents de l'ancien tracker, sources des copies cross-seed | [HomeFlix](/services/homeflix#cross-seed) |
 
 ## À évaluer
 
@@ -53,6 +54,7 @@ Une ligne par chantier. Un chantier terminé passe dans **Réalisés**, avec un 
 
 | Date | Chantier | Page |
 | --- | --- | --- |
+| 01/12/2026 | HomeFlix : cross-seed sur deux trackers privés, déclenché à chaque téléchargement | [HomeFlix](/services/homeflix#cross-seed) |
 | 10/11/2026 | Paperless-ngx : gestion documentaire, tailnet, OIDC Authentik avec groupes | [Paperless-ngx](/services/paperless) |
 | 08/11/2026 | Mises à jour de seize services, dont trois de sécurité ; commande `just app-update` | [Administration avec ims-ops](/procedures/administration-ims-ops#mettre-à-jour-un-service-coolify) |
 | 06/11/2026 | Expressions `wud.tag.include` vérifiées sur tous les conteneurs surveillés : 18 corrigées, dont Forgejo épinglé en 11.0.16 | [WUD](/services/whatsupdocker) |

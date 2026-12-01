@@ -9,12 +9,12 @@ app_version: "10.11.11"
 
 ## Rôle
 
-Pile de onze conteneurs qui va de la demande d'un film à sa lecture, sous-titres compris. Seerr reçoit la demande, Radarr ou Sonarr cherchent le fichier par Prowlarr, qBittorrent le télécharge à travers le tunnel ProtonVPN de Gluetun, Bazarr ajoute les sous-titres, puis Jellyfin le diffuse. Les fichiers terminés sont reliés à la bibliothèque par liens physiques, sans copie.
+Pile de douze conteneurs qui va de la demande d'un film à sa lecture, sous-titres compris. Seerr reçoit la demande, Radarr ou Sonarr cherchent le fichier par Prowlarr, qBittorrent le télécharge à travers le tunnel ProtonVPN de Gluetun, Bazarr ajoute les sous-titres, puis Jellyfin le diffuse. Les fichiers terminés sont reliés à la bibliothèque par liens physiques, sans copie. cross-seed repartage ensuite ces fichiers sur les autres trackers privés, sans les retélécharger.
 
 La pile est répartie en deux ressources Coolify, pour que les mises à jour des outils ne coupent pas la lecture :
 
 <CardGroup cols={2}>
-  <Card color="#16A34A" title="homeflix-acquisition" icon="download">Gluetun, qBittorrent, Prowlarr, Radarr, Sonarr, Bazarr, Recyclarr, socket-proxy, Autoheal. Aucune exposition publique.</Card>
+  <Card color="#16A34A" title="homeflix-acquisition" icon="download">Gluetun, qBittorrent, Prowlarr, Radarr, Sonarr, Bazarr, Recyclarr, cross-seed, socket-proxy, Autoheal. Aucune exposition publique.</Card>
   <Card color="#16A34A" title="homeflix-lecture" icon="play">Jellyfin et Seerr. Seule ressource exposée publiquement.</Card>
 </CardGroup>
 
@@ -42,6 +42,8 @@ Journaux, depuis la VM 104 :
 cd /data/coolify/services/hnvmipjmlpu1cn8zqxmccskr/ && sudo docker compose logs -f --tail=100
 # Lecture
 cd /data/coolify/services/vbz6zfdlioijpbuegfpjsr69/ && sudo docker compose logs -f --tail=100
+# cross-seed (sans interface web)
+sudo docker logs -f --tail=100 cross-seed-hnvmipjmlpu1cn8zqxmccskr
 ```
 
 ## Fiche
@@ -52,11 +54,11 @@ cd /data/coolify/services/vbz6zfdlioijpbuegfpjsr69/ && sudo docker compose logs 
 | Accès | Jellyfin : comptes natifs ; Seerr : comptes Jellyfin ; outils : tailnet et formulaires natifs |
 | Hôte | VM 104 |
 | Coolify | `homeflix-acquisition` : UUID `hnvmipjmlpu1cn8zqxmccskr` ; `homeflix-lecture` : UUID `vbz6zfdlioijpbuegfpjsr69` ; chemins `/data/coolify/services/<UUID>/` |
-| Image | Jellyfin `10.11.11`, Seerr `v3.5.2`, Radarr `7.0.3.10918-ls328`, Sonarr `4.0.20.3014-ls325`, Prowlarr `3.0.2.5780-ls169`, Bazarr `v1.6.2-ls366`, qBittorrent `5.3.0_v2.0.15-ls482`, Gluetun `v3.41.3`, Recyclarr `8.8.1` |
+| Image | Jellyfin `10.11.11`, Seerr `v3.5.2`, Radarr `7.0.3.10918-ls328`, Sonarr `4.0.20.3014-ls325`, Prowlarr `3.0.2.5780-ls169`, Bazarr `v1.6.2-ls366`, qBittorrent `5.3.0_v2.0.15-ls482`, Gluetun `v3.41.3`, Recyclarr `8.8.1`, cross-seed `6.13.9` |
 | Données | Configurations et bases SQLite sur la VM 104 ; médias sur le NAS (`/mnt/nas-storage/homeflix`) |
 | Sauvegarde | Configurations avec la VM 104 ; médias non sauvegardés |
 | Supervision | Sondes Uptime Kuma ; healthchecks Docker et Autoheal ; WUD ; notifications Ntfy sur le topic `homeflix` |
-| Mise en service | Août 2026 ; deux ressources depuis le 04/11/2026 |
+| Mise en service | Août 2026 ; deux ressources depuis le 04/11/2026 ; cross-seed depuis le 01/12/2026 |
 
 ## Fonctionnement
 
@@ -91,6 +93,7 @@ flowchart LR
   <Card color="#16A34A" title="qBittorrent" icon="download">Client torrent, dans le réseau de Gluetun (`network_mode: service:gluetun`).</Card>
   <Card color="#FF6B00" title="Gluetun" icon="shield-halved">Tunnel WireGuard ProtonVPN, coupe-circuit, redirection de port reportée automatiquement dans qBittorrent.</Card>
   <Card color="#16A34A" title="Recyclarr" icon="sliders">Profils de qualité et formats des guides TRaSH en français, synchronisés chaque jour à 04:00.</Card>
+  <Card color="#16A34A" title="cross-seed" icon="share-nodes">Repartage sur les autres trackers privés les fichiers déjà présents, par liens physiques.</Card>
   <Card color="#16A34A" title="Autoheal" icon="heart-pulse">Redémarre un conteneur `unhealthy` portant le label `autoheal=true` : qBittorrent, Jellyfin.</Card>
   <Card color="#FF6B00" title="socket-proxy" icon="lock">Seul accès au socket Docker, limité à lister et redémarrer des conteneurs, pour Autoheal.</Card>
 </CardGroup>
@@ -102,7 +105,7 @@ Les deux ressources suivent la [procédure de déploiement](/procedures/deploiem
 - Jellyfin et Seerr : domaine dans le champ **Domains** de Coolify (`https://homeflix.ims-world.fr:8096`, `https://videoclub.ims-world.fr:5055`), aucun label Traefik dans le compose. CrowdSec s'applique par les points d'entrée.
 - Outils : champ **Domains** vide, routeurs dans `vpn-only.yaml`. Celui de qBittorrent pointe vers le conteneur Gluetun (port 8080), qui porte son réseau.
 
-Entre les deux ressources, les applications se joignent par le nom de service sur le réseau `coolify` : `radarr:7878`, `sonarr:8989`, `jellyfin:8096`. Dans la ressource d'acquisition, Radarr et Sonarr joignent qBittorrent par `gluetun:8080`.
+Entre les deux ressources, les applications se joignent par le nom de service sur le réseau `coolify` : `radarr:7878`, `sonarr:8989`, `jellyfin:8096`. Dans la ressource d'acquisition, Radarr et Sonarr joignent qBittorrent par `gluetun:8080`. cross-seed n'est que sur le réseau interne `homeflix` : il joint qBittorrent par `gluetun:8080`, Prowlarr, Radarr et Sonarr par leur nom, et qBittorrent l'appelle sur `cross-seed:2468`.
 
 ### Filtres de téléchargement
 
@@ -133,6 +136,37 @@ Deux réglages manuels, hors Recyclarr, conditionnent ce classement :
 ### Redirection de port
 
 Gluetun ne retient que des serveurs ProtonVPN qui acceptent la redirection de port (`PORT_FORWARD_ONLY=on`). À chaque connexion, il pousse le port attribué dans qBittorrent par son API locale (`VPN_PORT_FORWARDING_UP_COMMAND`). Cette commande exige `WebUI\LocalHostAuth=false` dans `qBittorrent.conf` : seules les requêtes locales sont dispensées d'authentification.
+
+### Cross-seed
+
+cross-seed cherche sur les autres trackers privés les torrents identiques à ceux déjà présents dans qBittorrent, et les y ajoute à 100 % : le partage démarre sans téléchargement.
+
+| Tracker | Indexeur Prowlarr | Variable Coolify | Statut |
+| --- | --- | --- | --- |
+| C411 | `1` | `IDX_TRACKER_A` | <Icon icon="circle-check" color="#16A34A" /> Actif |
+| G3MINI TR4CK3R | `6` | `IDX_TRACKER_B` | <Icon icon="circle-check" color="#16A34A" /> Actif |
+| TR4KER | `5` | `IDX_TRACKER_C` | <Icon icon="circle-pause" color="#64748B" /> Désactivé (variable vide) |
+
+Trois déclencheurs se complètent :
+
+| Déclencheur | Fréquence | Portée |
+| --- | --- | --- |
+| Fin d'un téléchargement (commande de qBittorrent) | Immédiate | Le torrent terminé, épisodes isolés compris |
+| Flux RSS des indexeurs | Toutes les 30 minutes | Nouvelles mises en ligne déjà présentes localement |
+| Recherche de fond | Quotidienne | Torrents de moins de deux semaines, non cherchés depuis trois jours |
+
+- Correspondance par identifiants TMDB et TVDB, fournis par Radarr et Sonarr, puis par taille et structure des fichiers (mode `partial`). Une correspondance partielle télécharge au plus 50 Mo de petits fichiers manquants.
+- Liens physiques dans `downloads/cross-seed/<tracker>/`, au nom de l'indexeur dans Prowlarr ; catégorie qBittorrent `cross-seed-link`, sans chemin d'enregistrement.
+- Configuration dans `config/cross-seed/config.js`, sans secret : clés et identifiants viennent des variables de la ressource Coolify (`CROSS_SEED_API_KEY`, `PROWLARR_API_KEY`, `RADARR_API_KEY`, `SONARR_API_KEY`, `QBIT_USER`, `QBIT_PASS`, `IDX_TRACKER_*`).
+- Démarrage seulement après qBittorrent, Prowlarr, Radarr et Sonarr `healthy`.
+
+Commande de qBittorrent, dans **Options → Downloads → Run on torrent finished** :
+
+```text
+curl -XPOST http://cross-seed:2468/api/webhook -H "X-Api-Key: <clé-api>" -d "infoHash=%I" -d "includeSingleEpisodes=true"
+```
+
+Les protections CSRF et de validation de l'en-tête Host de l'interface de qBittorrent restent actives : cross-seed s'authentifie par l'API et n'en est pas gêné.
 
 ### Sous-titres
 
@@ -187,6 +221,7 @@ Les configurations vivent sur la VM 104, dans le dossier de chaque ressource ; l
 /mnt/nas-storage/homeflix/movies       bibliothèque des films
 /mnt/nas-storage/homeflix/series       bibliothèque des séries
 /mnt/nas-storage/homeflix/downloads    téléchargements de qBittorrent
+/mnt/nas-storage/homeflix/downloads/cross-seed/<tracker>   liens physiques de cross-seed
 ```
 
 <Warning>
@@ -205,6 +240,7 @@ Opérations courantes, de la plus fréquente à la plus rare.
 
     1. Radarr ou Sonarr : supprimer le fichier (lien dans `movies/` ou `series/`).
     2. qBittorrent : supprimer le torrent en cochant **Supprimer aussi les fichiers** (lien dans `downloads/`).
+    3. qBittorrent : supprimer de même ses copies de la catégorie `cross-seed-link`, au même nom (liens dans `downloads/cross-seed/`).
 
     Ne jamais supprimer à la main un fichier encore suivi par qBittorrent : le torrent passe en erreur.
   </Accordion>
@@ -216,6 +252,30 @@ Opérations courantes, de la plus fréquente à la plus rare.
   </Accordion>
   <Accordion title="Débloquer un import manuel (« Unable to parse file »)" icon="file-import">
     Le nom du fichier ne permet pas de déduire la qualité. Dans Radarr ou Sonarr : **Activity → Queue → Manual Import**, choisir la qualité réelle, vérifier que le mode d'import est **Hardlink** (jamais **Copy**), valider.
+  </Accordion>
+  <Accordion title="Ajouter un tracker à cross-seed" icon="share-nodes">
+    1. Ajouter l'indexeur dans Prowlarr et relever son identifiant, visible dans l'URL de sa page.
+    2. Renseigner l'identifiant dans une variable `IDX_TRACKER_*` vide de la ressource Coolify. Au-delà de trois trackers, ajouter une variable dans le compose et dans la liste `torznab` de `config.js`.
+    3. **Deploy**, puis lancer la recherche complète ci-dessous.
+  </Accordion>
+  <Accordion title="Relancer une recherche complète cross-seed" icon="magnifying-glass">
+    Après l'ajout d'un tracker, ou si une recherche a tourné sans indexeur disponible. Compter environ 30 secondes par requête, soit une heure pour 120 requêtes : lancer dans `screen`.
+
+    ```bash
+    screen -S xseed
+    sudo docker exec -it cross-seed-hnvmipjmlpu1cn8zqxmccskr cross-seed search --exclude-older 0 --exclude-recent-search 0
+    ```
+
+    Détacher par **Ctrl+A** puis **D** ; revenir par `screen -r xseed`.
+  </Accordion>
+  <Accordion title="Tester la commande de fin de téléchargement" icon="bolt">
+    ```bash
+    K=$(sudo docker exec cross-seed-hnvmipjmlpu1cn8zqxmccskr printenv CROSS_SEED_API_KEY)
+    H=$(sudo docker exec qbittorrent-hnvmipjmlpu1cn8zqxmccskr sh -c 'ls /config/qBittorrent/BT_backup/*.torrent | head -1 | xargs basename | cut -d. -f1')
+    sudo docker exec qbittorrent-hnvmipjmlpu1cn8zqxmccskr curl -s -o /dev/null -w '%{http_code}\n' -XPOST http://cross-seed:2468/api/webhook -H "X-Api-Key: $K" -d "infoHash=$H"
+    ```
+
+    Réponse attendue : `204`, puis une ligne `[webhook]` dans les journaux de cross-seed.
   </Accordion>
   <Accordion title="Vérifier le port redirigé par ProtonVPN" icon="network-wired">
     ```bash
@@ -266,6 +326,16 @@ Chaque piège donne le symptôme observé, sa cause et la correction.
     **Cause** : titre de l'épisode encore « TBA » chez le fournisseur de métadonnées.
 
     **Solution** : attendre le titre définitif, ou régler **Episode Title Required** dans **Media Management**.
+  </Accordion>
+  <Accordion title="cross-seed : « no working indexers available », recherches « Skipped »">
+    **Cause** : cross-seed a démarré avant Prowlarr, Radarr ou Sonarr, ou hors du réseau `homeflix`. Les indexeurs restent marqués en échec jusqu'à leur vérification suivante, 24 heures plus tard.
+
+    **Solution** : dépendances `service_healthy` et réseau `homeflix` dans le compose. Redémarrer cross-seed, puis relancer une recherche complète.
+  </Accordion>
+  <Accordion title="cross-seed : « Unauthorized API access attempt to /api/webhook »">
+    **Cause** : clé absente ou erronée dans la commande de fin de téléchargement de qBittorrent.
+
+    **Solution** : y reporter la valeur de `CROSS_SEED_API_KEY`.
   </Accordion>
   <Accordion title="Jellyfin ne démarre pas : /dev/dri: no such file or directory">
     **Cause** : module `i915` absent après une mise à jour du noyau.
