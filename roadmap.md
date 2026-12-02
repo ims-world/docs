@@ -15,6 +15,7 @@ Une ligne par chantier. Un chantier terminé passe dans **Réalisés**, avec un 
 | Protéger les données du NAS : photos Immich, dépôts Forgejo, documents Paperless-ngx, originaux PhotoPrism | Aucune copie aujourd'hui ; perte définitive si un disque lâche | NAS, [politique de sauvegarde](/procedures/politique-sauvegardes#ce-qui-nest-pas-sauvegardé) |
 | Copie hors site des sauvegardes PBS | Datastore et médiathèque sur le même HDD. Piste : Raspberry Pi avec disque, en synchronisation PBS | PBS |
 | Export nocturne de Paperless-ngx vers le HDD du NAS | Seule copie des documents en attendant le NAS de sauvegarde ; préalable à la destruction de papiers et à l'import Google Drive | [Paperless-ngx](/services/paperless#données-et-sauvegarde) |
+| Harmoniser le DNS sur Cloudflare ([ADR-016](/history/adr/adr-016-resolveur-dns-cloudflare)) | Quad9 ne répond plus depuis la France ; NAS et PBS restés huit jours sans DNS ([incident](/history/incidents/2026-11-24-dns-quad9-nas-pbs)). `1.1.1.1` puis `1.0.0.1` sur les nœuds, le NAS, le PBS, les VM 104 et 106 et le worker, déclarés par ims-ops ; contrôle de résolution dans `just health` ; domaine de recherche de `pve` : `ims-world.fr` au lieu de `ims.local` | Nœuds, ims-ops |
 | QDevice Corosync | Deux votes seulement : la perte d'un nœud fait perdre le quorum | Raspberry Pi |
 
 ## Priorité moyenne
@@ -24,7 +25,6 @@ Une ligne par chantier. Un chantier terminé passe dans **Réalisés**, avec un 
 | Passer n8n en 3.x | Après la sortie stable (décembre 2026) : rapport de migration, protection SSRF qui bloque le tailnet, sauvegarde préalable ; passage sans retour | [n8n](/services/n8n) |
 | Passer les applications forward-auth sur l'outpost intégré d'Authentik | Retirer le socket Docker monté en `root` dans le worker. Recréer dans le provider File le routeur `/outpost.goauthentik.io/` de chaque application, en priorité élevée et avec `vpn-only` là où il s'applique | [Authentik](/services/authentik) |
 | Utilisateur PBS dédié pour `pbs-coolify` | Le stockage se connecte avec `root@pam` | PBS |
-| Harmoniser les DNS : Quad9 (`9.9.9.9`) pour les invités | Trois DNS coexistent : Bbox (nœuds, worker), Quad9 (NAS, PBS), Cloudflare (VM de `just vm`). À faire : `pct set 105 -nameserver 9.9.9.9` puis redémarrage du worker ; `vm_nameserver: 9.9.9.9` dans ims-ops ; domaine de recherche de `pve` : `ims-world.fr` au lieu de `ims.local` | Nœuds, ims-ops |
 | Pare-feu Proxmox | Non activé ; règles par nœud d'abord, console ouverte pendant l'activation | Nœuds |
 | Raccorder Windows (VM 102) en RDP dans Termix | Démarrage à la demande à étudier (plugin Proxmox Power) | [Termix](/services/termix) |
 | Renouveler la clé Headscale de `infra` | Expire le 18/10/2027 | [Headscale](/reseau/headscale-headplane) |
@@ -38,6 +38,7 @@ Une ligne par chantier. Un chantier terminé passe dans **Réalisés**, avec un 
 
 | Idée | Note |
 | --- | --- |
+| Résolveur DNS récursif local (Unbound) | Sans dépendance à un résolveur public ; bascule si Cloudflare cesse de répondre en France ([ADR-016](/history/adr/adr-016-resolveur-dns-cloudflare)) |
 | Accès Intel vPro / AMT sur le MS-01 | Console matérielle sans sortie vidéo |
 | DNS secondaire (AdGuard Home, Pi-hole) | Sur le Mac Mini ou le Raspberry Pi |
 | Exporteur Prometheus pour Jellyfin | Sessions, transcodages |
