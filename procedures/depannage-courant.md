@@ -57,7 +57,7 @@ Devant un symptôme inconnu, chercher ici avant de diagnostiquer de zéro. Chaqu
 
 | Symptôme | Cause | Solution |
 | --- | --- | --- |
-| `Stale file handle` sur la VM 104 ou le PBS | Montage NFS périmé | VM 104 : `docker restart` des conteneurs concernés ; PBS : `umount -l /mnt/pbs-datastore && mount /mnt/pbs-datastore`, puis `systemctl restart proxmox-backup-proxy proxmox-backup` |
+| `Stale file handle` sur la VM 104 ou le PBS | Montage NFS périmé | VM 104 : `docker restart` des conteneurs concernés ; PBS : `umount -l /mnt/pbs-ssd && mount /mnt/pbs-ssd`, puis `systemctl restart proxmox-backup-proxy proxmox-backup` |
 | Taille d'un dossier aberrante | `du` lancé séparément sur des dossiers qui partagent des liens physiques | Mesurer en une seule commande, ou `df -h` |
 | `mount: Permission denied` (« access denied by server ») dans un LXC | Un LXC non privilégié ne peut pas monter de NFS, malgré `mount=nfs` | Conteneur privilégié |
 | `smartd` ou `hd-idle` sans effet dans un LXC | Le conteneur voit le système de fichiers, pas le périphérique bloc | Les faire tourner sur le nœud ; vérifier avec `hdparm -C` |
@@ -71,7 +71,7 @@ Les `Stale file handle` répétés d'août à octobre 2026 venaient de MergerFS 
 
 | Symptôme | Cause | Solution |
 | --- | --- | --- |
-| `namespace not found` | Datastore illisible (NFS périmé) ou namespace inexistant sur `pbs-coolify` | Remonter le datastore ; vider le champ **Namespace** du stockage |
+| `namespace not found` | Datastore illisible (NFS périmé) ou namespace inexistant sur `pbs-ssd` | Remonter le datastore ; vider le champ **Namespace** du stockage |
 | `wrong content type` | Sauvegarde vers `local-lvm` | Stockage `local` |
 | Aucune alerte malgré un échec | Notifications non configurées sur l'outil | Voir la [politique de sauvegarde](/procedures/politique-sauvegardes#mise-en-place-du-job) |
 

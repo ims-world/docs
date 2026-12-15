@@ -34,7 +34,7 @@ Tests de restauration ([procédure](#tester-les-sauvegardes)) :
 - Accès au LAN (le tailnet dépend de la VM 104).
 - Une clé USB d'installation Proxmox VE 9.
 - Le poste d'administration avec le dépôt ims-ops et le mot de passe du coffre (trousseau macOS).
-- L'empreinte du certificat du PBS, visible sur son tableau de bord (**Show Fingerprint**), si le stockage `pbs-coolify` doit être recréé.
+- L'empreinte du certificat du PBS, visible sur son tableau de bord (**Show Fingerprint**), si le stockage `pbs-ssd` doit être recréé.
 
 ## Étapes
 
@@ -42,10 +42,10 @@ Tests de restauration ([procédure](#tester-les-sauvegardes)) :
 
 <Steps>
   <Step title="Choisir la sauvegarde">
-    Dans Proxmox VE : **Datacenter → Storage → pbs-coolify → Backups**, filtrer sur le VMID. En ligne de commande :
+    Dans Proxmox VE : **Datacenter → Storage → pbs-ssd → Backups**, filtrer sur le VMID. En ligne de commande :
 
     ```bash
-    pvesm list pbs-coolify --vmid <vmid>
+    pvesm list pbs-ssd --vmid <vmid>
     ```
   </Step>
   <Step title="Restaurer">
@@ -53,9 +53,9 @@ Tests de restauration ([procédure](#tester-les-sauvegardes)) :
 
     ```bash
     # VM
-    qmrestore pbs-coolify:backup/vm/<vmid>/<horodatage> <vmid> --storage local-lvm --force
+    qmrestore pbs-ssd:backup/vm/<vmid>/<horodatage> <vmid> --storage local-lvm --force
     # Conteneur
-    pct restore <vmid> pbs-coolify:backup/ct/<vmid>/<horodatage> --storage local-lvm --force
+    pct restore <vmid> pbs-ssd:backup/ct/<vmid>/<horodatage> --storage local-lvm --force
     ```
     `--force` écrase la machine existante de même VMID.
   </Step>
@@ -98,12 +98,12 @@ Les disques du NAS (HDD et SSD) ne sont pas touchés : les sauvegardes et les do
     Recréer le conteneur à partir de sa configuration mise de côté : conteneur privilégié, disques transmis avec `backup=0`. Puis, dans le conteneur : bind-mounts de `/etc/fstab`, exports NFS, partage Samba avec le compte `cmolotkoff` (UID 1000, à recréer avec cet UID exact). Voir [ims-nas](/infrastructure/ims-nas). Appliquer ensuite le socle : `just setup ims-nas`.
   </Step>
   <Step title="Réinstaller le PBS (LXC 103) et rattacher le datastore">
-    Recréer le conteneur (privilégié, `mount=nfs`, accès `/dev/net/tun`), installer `proxmox-backup-server`, monter `10.10.10.1:/mnt/storage/backups` sur `/mnt/pbs-datastore` (voir [ims-pbs](/infrastructure/ims-pbs)). Dans l'interface du PBS, ajouter le datastore `pve-backups` sur ce chemin en cochant la réutilisation d'un datastore existant. Les sauvegardes réapparaissent.
+    Recréer le conteneur (privilégié, `mount=nfs`, accès `/dev/net/tun`), installer `proxmox-backup-server`, monter `10.10.10.1:/mnt/storage-hot/pbs-datastore` sur `/mnt/pbs-ssd` (voir [ims-pbs](/infrastructure/ims-pbs)). Dans l'interface du PBS, ajouter le datastore `pve-ssd` sur ce chemin en cochant la réutilisation d'un datastore existant. Les sauvegardes réapparaissent.
   </Step>
-  <Step title="Recréer le stockage pbs-coolify">
+  <Step title="Recréer le stockage pbs-ssd">
     S'il n'est plus défini dans le cluster :
     ```bash
-    pvesm add pbs pbs-coolify --server 192.168.1.51 --datastore pve-backups \
+    pvesm add pbs pbs-ssd --server 192.168.1.51 --datastore pve-ssd \
       --username <utilisateur>@pbs --password --fingerprint <empreinte>
     ```
   </Step>
@@ -123,8 +123,8 @@ Même démarche, en inversant les rôles : retirer `pve-macmini` du cluster depu
 
 | Disque perdu | Effet | Reprise |
 | --- | --- | --- |
-| HDD 3 To | Médiathèque, originaux PhotoPrism et **toutes les sauvegardes PBS** perdus. Les invités continuent de tourner | Remplacer le disque, recréer `/mnt/storage/backups`, créer un nouveau datastore, lancer immédiatement une sauvegarde du pool. Retélécharger la médiathèque |
-| SSD 4 To | Photos Immich et dépôts Forgejo perdus, sans copie connue | Remplacer le disque, recréer `/mnt/storage-hot`. Les dépôts miroirs de GitHub se resynchronisent ; le reste est perdu |
+| HDD 3 To | Médiathèque et originaux PhotoPrism perdus, ainsi que l'ancien datastore `pve-backups` (historique antérieur au 15/12/2026). Les invités continuent de tourner | Remplacer le disque, recréer `/mnt/storage`. Retélécharger la médiathèque |
+| SSD 4 To | Photos Immich, dépôts Forgejo, documents Paperless-ngx et **toutes les sauvegardes PBS récentes** perdus, sans copie connue. Les invités continuent de tourner | Remplacer le disque, recréer `/mnt/storage-hot` et `pbs-datastore` (UID 34), créer un nouveau datastore, lancer immédiatement une sauvegarde du pool. Les dépôts miroirs de GitHub se resynchronisent ; le reste est perdu |
 
 Les deux procédures d'ajout et de remplacement de disque sont dans [Ajouter un disque](/procedures/ajout-nouveau-disque).
 
@@ -149,7 +149,7 @@ Headscale tourne sur la VM 104 : si elle est arrêtée, le tailnet ne coordonne 
 - Les services publics répondent et Uptime Kuma est au vert.
 - `tailscale status` liste les machines attendues.
 - `just ping` et `just audit` passent sur tout le parc.
-- Une sauvegarde manuelle du pool réussit (`vzdump <vmid> --storage pbs-coolify`).
+- Une sauvegarde manuelle du pool réussit (`vzdump <vmid> --storage pbs-ssd`).
 
 ## Retour arrière
 
@@ -178,7 +178,7 @@ Le test automatique prouve que la sauvegarde se restaure et que le système dém
 <Steps>
   <Step title="Restaurer la VM 104 sur un VMID libre">
     ```bash
-    qmrestore pbs-coolify:backup/vm/104/<horodatage> 900 --storage local-lvm --unique 1
+    qmrestore pbs-ssd:backup/vm/104/<horodatage> 900 --storage local-lvm --unique 1
     ```
   </Step>
   <Step title="Isoler la copie avant de la démarrer">

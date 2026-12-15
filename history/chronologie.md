@@ -4,6 +4,13 @@ description: "Journal des chantiers du homelab, du plus récent au plus ancien."
 last_reviewed: "2026-11-08"
 ---
 
+<Update label="15/12/2026" description="Datastore PBS sur le SSD">
+  - Nouveau datastore `pve-ssd` sur le SSD du NAS (`/mnt/storage-hot/pbs-datastore`), monté en NFS sur `/mnt/pbs-ssd` dans le PBS, stockage `pbs-ssd` dans Proxmox VE ([ims-pbs](/infrastructure/ims-pbs#datastore)).
+  - Job de nuit du pool `backup` redirigé vers `pbs-ssd` ; premier passage complet en 12 min 30 sur `pve`, VM 104 comprise. Variable `backup_storage` d'ims-ops mise à jour.
+  - L'ancien datastore `pve-backups` (HDD 3 To, rempli à 95 %) reste en place, sans nouvelles sauvegardes, jusqu'à son retrait.
+  - Binaires Proxmox du PBS inutilisables depuis un shell `pct enter`, fonctionnels en SSH : administrer le PBS en SSH.
+</Update>
+
 <Update label="01/12/2026" description="HomeFlix : cross-seed">
   - cross-seed 6.13.9 ajouté à la ressource d'acquisition de [HomeFlix](/services/homeflix#cross-seed) : repartage des torrents existants sur C411 et G3MINI TR4CK3R, sans retéléchargement, par liens physiques.
   - Déclenchement à la fin de chaque téléchargement, par flux RSS toutes les 30 minutes et par recherche quotidienne ; recherche complète initiale sur 141 torrents.

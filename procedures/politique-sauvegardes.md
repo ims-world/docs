@@ -35,9 +35,9 @@ last_reviewed: "2026-11-08"
 | Médiathèque HomeFlix | HDD du NAS | Se retélécharge |
 | Photos Immich, dépôts Forgejo, documents Paperless-ngx | SSD du NAS (`storage-hot`) | Perte définitive : aucune copie connue |
 | Originaux PhotoPrism | HDD du NAS | Perte définitive : aucune copie connue |
-| Sauvegardes PBS elles-mêmes | HDD du NAS | Plus aucune sauvegarde des invités |
+| Sauvegardes PBS elles-mêmes | SSD du NAS | Plus aucune sauvegarde des invités |
 
-Le datastore PBS et la médiathèque partagent le même disque. La copie hors site des sauvegardes et la protection des données du NAS sont suivies dans la [feuille de route](/roadmap).
+Le datastore PBS est sur le SSD du NAS, dans le même boîtier que les invités qu'il protège. La réplique sur une autre machine, la copie hors site des sauvegardes et la protection des données du NAS sont suivies dans la [feuille de route](/roadmap).
 
 ## Planification
 
@@ -63,16 +63,18 @@ pvesh create /cluster/backup --schedule 02:00 --storage pbs-coolify --mode snaps
   --notification-mode notification-system --comment "Pool backup vers PBS (ims-ops)"
 ```
 
+Le 15/12/2026, le job a été redirigé vers le datastore du SSD : `pvesh set /cluster/backup/<id-job> --storage pbs-ssd`. Dans ims-ops, la variable `backup_storage` suit ce stockage.
+
 Notifications, dans l'interface de Proxmox VE puis du PBS : cible webhook `ntfy` (`POST https://ntfy.ims-world.fr/ims-alerts`, en-tête `Authorization: Bearer {{ secrets.token }}`, secret `token` égal au jeton Ntfy de l'outil), et règle `echecs-ntfy` sur les sévérités `error` et `warning`. Sur le PBS, le datastore est en mode de notification **Notification System**.
 
 ## Sauvegarder à la main avant une intervention
 
 <Steps>
   <Step title="Sauvegarder la machine dans le PBS">
-    Depuis le poste, avec ims-ops : `just backup-now <nom|vmid>`. Ou dans Proxmox VE : sélectionner la machine, **Backup → Backup now**, stockage `pbs-coolify`. En ligne de commande, depuis le nœud :
+    Depuis le poste, avec ims-ops : `just backup-now <nom|vmid>`. Ou dans Proxmox VE : sélectionner la machine, **Backup → Backup now**, stockage `pbs-ssd`. En ligne de commande, depuis le nœud :
 
     ```bash
-    vzdump <vmid> --storage pbs-coolify --mode snapshot
+    vzdump <vmid> --storage pbs-ssd --mode snapshot
     ```
   </Step>
   <Step title="Pour le NAS : sauvegarde locale">
@@ -107,9 +109,9 @@ Notifications, dans l'interface de Proxmox VE puis du PBS : cible webhook `ntfy`
 | Symptôme | Cause | Solution |
 | --- | --- | --- |
 | `wrong content type` en sauvegardant vers `local-lvm` | Un stockage LVM-Thin n'accepte pas les archives | Utiliser `local` (`/var/lib/vz`) |
-| `namespace not found` | Le datastore ne répond plus (NFS périmé), ou un namespace inexistant est configuré sur `pbs-coolify` | Vérifier le montage sur le PBS, puis le champ **Namespace** du stockage (vide) |
-| Sauvegarde nocturne de la VM 104 longue (plus de 20 minutes) | Volume de blocs modifiés dans la journée (ligne `dirty-bitmap status` du journal vzdump) et débit d'écriture du datastore sur HDD | Identifier les conteneurs qui écrivent le plus (voir [VM Coolify](/infrastructure/vm-coolify#sauvegarde-et-reprise)) ; journal : `grep -E "dirty-bitmap|transferred" /var/log/vzdump/qemu-104.log` sur `pve` |
-| `ESTALE: Stale file handle` | Montage NFS du datastore périmé | `umount -l /mnt/pbs-datastore && mount /mnt/pbs-datastore`, puis `systemctl restart proxmox-backup-proxy proxmox-backup` |
+| `namespace not found` | Le datastore ne répond plus (NFS périmé), ou un namespace inexistant est configuré sur `pbs-ssd` | Vérifier le montage sur le PBS, puis le champ **Namespace** du stockage (vide) |
+| Sauvegarde nocturne de la VM 104 longue (plus de 20 minutes) | Volume de blocs modifiés dans la journée (ligne `dirty-bitmap status` du journal vzdump) et débit d'écriture du datastore (sur HDD jusqu'au 15/12/2026) | Identifier les conteneurs qui écrivent le plus (voir [VM Coolify](/infrastructure/vm-coolify#sauvegarde-et-reprise)) ; journal : `grep -E "dirty-bitmap|transferred" /var/log/vzdump/qemu-104.log` sur `pve` |
+| `ESTALE: Stale file handle` | Montage NFS du datastore périmé | `umount -l /mnt/pbs-ssd && mount /mnt/pbs-ssd`, puis `systemctl restart proxmox-backup-proxy proxmox-backup` |
 
 ## Voir aussi
 
