@@ -55,6 +55,7 @@ Une ligne par chantier. Un chantier terminé passe dans **Réalisés**, avec un 
 
 | Date | Chantier | Page |
 | --- | --- | --- |
+| 15/12/2026 | PBS 4.2 sur Debian 13 | [ims-pbs](/infrastructure/ims-pbs) |
 | 15/12/2026 | Datastore PBS sur le SSD du NAS (`pve-ssd`), historique recopié ; ancien datastore du HDD retiré (environ 260 Go libérés) | [ims-pbs](/infrastructure/ims-pbs#datastore) |
 | 01/12/2026 | HomeFlix : cross-seed sur deux trackers privés, déclenché à chaque téléchargement | [HomeFlix](/services/homeflix#cross-seed) |
 | 10/11/2026 | Paperless-ngx : gestion documentaire, tailnet, OIDC Authentik avec groupes | [Paperless-ngx](/services/paperless) |
