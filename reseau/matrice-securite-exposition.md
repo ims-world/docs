@@ -64,6 +64,7 @@ flowchart LR
 | [Termix](/services/termix) | `termix.ims-world.fr` | Tailnet | OIDC Authentik (groupe `admins`) ; compte local de secours avec TOTP |
 | [Paperless-ngx](/services/paperless) | `papiers.ims-world.fr` | Tailnet | OIDC Authentik seul (groupes `admins`, `membres`) ; compte local de secours par `/admin/` |
 | [Home Assistant](/infrastructure/vm-home-assistant) | `home.ims-world.fr` | Tailnet | Native |
+| [NAS DH2300](/infrastructure/ims-dh2300) | `nas.ims-world.fr` | Tailnet | Comptes UGOS |
 | [qBittorrent](/services/homeflix) | `qbit.ims-world.fr` | Tailnet | Native |
 | [Radarr, Sonarr](/services/homeflix) | `radarr.ims-world.fr`, `sonarr.ims-world.fr` | Tailnet | Formulaire natif |
 | [Prowlarr](/services/homeflix) | `prowlarr.ims-world.fr` | Tailnet | Native |
@@ -79,6 +80,9 @@ flowchart LR
 | Interface PBS | <code>{ips.pbsLan}:8007</code>, <code>{ips.pbs}:8007</code> | Administration | `cmolotkoff@pbs` |
 | Partage SMB | <code>{ips.nasLan}:445</code>, <code>{ips.nas}:445</code> | Administration | Compte Samba `cmolotkoff` |
 | NFS | `10.10.10.1:2049` | Réseau interne `vmbr1` ; lecture seule sur le LAN | Adresse source |
+| Partage SMB du DH2300 | <code>{ips.dh2300Lan}:445</code>, `smb-nas.ims-world.fr` depuis le tailnet (route de `pve`) | Administration | Comptes UGOS |
+| NFS du DH2300 | <code>{ips.dh2300Lan}:2049</code>, dossier `pbs-replique` | LAN, client <code>{ips.pbsLan}</code> seul | Adresse source |
+| Interface UGOS directe | <code>{ips.dh2300Lan}:9999</code> | LAN | Comptes UGOS |
 | Home Assistant direct | <code>{ips.haLan}</code> (80), Observer (4357) | LAN | Native |
 
 ## Flux internes notables
@@ -87,7 +91,8 @@ flowchart LR
 | --- | --- | --- | --- |
 | VM 104 (Termix) | Hôtes gérés | 22 | Compte `termix-usr`, clé acceptée seulement depuis `192.168.1.52` (et `10.0.1.0/24` sur la VM 104 elle-même) |
 | VM 104 (Coolify) | Worker 105, VM 104 | 22 | Root par clé, déploiements Coolify |
-| VM 104 (Traefik) | Worker 105, Home Assistant | 80 et ports applicatifs | Trafic HTTP sur le LAN |
+| VM 104 (Traefik) | Worker 105, Home Assistant, DH2300 | 80, 9999 et ports applicatifs | Trafic HTTP sur le LAN |
+| PBS (LXC 103) | DH2300 | 2049 (NFS v3) | Datastore `pve-replique` |
 | Hôtes gérés | VM 104 (Prometheus, Loki) | 9090, 3100 | Agents Alloy |
 | Hôtes gérés | VM 104 (Ntfy) | 443 | Alertes fail2ban |
 

@@ -4,6 +4,17 @@ description: "Journal des chantiers du homelab, du plus récent au plus ancien."
 last_reviewed: "2026-11-08"
 ---
 
+<Update label="15/12/2026" description="Sauvegarde des fichiers du NAS">
+  - Le [NAS](/infrastructure/ims-nas#sauvegarde-des-fichiers-des-applications) envoie chaque nuit à 01:00 `immich-data` (472 Go, hors miniatures et vidéos réencodées), `paperless` et `forgejo-data` au PBS, avec `proxmox-backup-client` et un jeton dédié `ims-nas@pbs!fichiers` ; copie répliquée sur le DH2300 à 05:00. Mise en place reprise dans le rôle `pbs_client` d'ims-ops, avec alerte Ntfy en cas d'échec.
+  - Médias (originaux PhotoPrism, Insta360, DJI) laissés sans sauvegarde, risque accepté ; à regrouper dans un dossier `medias` du DH2300.
+</Update>
+
+<Update label="15/12/2026" description="NAS DH2300 et réplique PBS">
+  - [NAS UGREEN DH2300](/infrastructure/ims-dh2300) mis en service sous UGOS 1.22.1 : IP fixe `192.168.1.53`, HDD 4 To en Btrfs (dossier `commun`, instantanés quotidiens conservés 14 jours), HDD 2 To en ext4 (dossier `pbs-replique`). Cloud UGREEN coupé (UGREENlink, DDNS, WebFind, télémétrie), accès à internet conservé pour les mises à jour.
+  - Second datastore PBS `pve-replique` sur le DH2300 (NFS v3), alimenté chaque nuit à 05:00 par la synchronisation locale `replique-dh2300` depuis `pve-ssd` ; stockage `pbs-replique` dans Proxmox VE pour la restauration ([ims-pbs](/infrastructure/ims-pbs#datastores)). UGOS réapplique ses droits sur la racine du partage (mode `0`) : première synchronisation en échec, datastore déplacé dans le sous-dossier `datastore/`.
+  - Accès par le tailnet : interface web sur `nas.ims-world.fr` (Traefik, `vpn-only`), SMB sur `smb-nas.ims-world.fr` par la route `192.168.1.53/32` annoncée par `pve` ([routeur de sous-réseau](/reseau/headscale-headplane#routeur-de-sous-réseau)). `pve-macmini` passé en `accept-routes=false` au préalable.
+</Update>
+
 <Update label="15/12/2026" description="PBS 4">
   - [PBS](/infrastructure/ims-pbs) passé de 3.4.9 (Debian 12, hors support depuis le 31/08/2026) à 4.2.15 (Debian 13), après snapshot du conteneur. Disque système agrandi de 8 à 16 Go pour la mise à jour.
   - Alertes de `pbs3to4` propres à un conteneur (noyau, NTP, grub, méta-paquet `proxmox-backup`) ignorées. Dépôt enterprise, réactivé par le paquet PBS 4, désactivé ; sources APT converties au format deb822.
@@ -15,7 +26,7 @@ last_reviewed: "2026-11-08"
 </Update>
 
 <Update label="15/12/2026" description="Datastore PBS sur le SSD">
-  - Nouveau datastore `pve-ssd` sur le SSD du NAS (`/mnt/storage-hot/pbs-datastore`), monté en NFS sur `/mnt/pbs-ssd` dans le PBS, stockage `pbs-ssd` dans Proxmox VE ([ims-pbs](/infrastructure/ims-pbs#datastore)).
+  - Nouveau datastore `pve-ssd` sur le SSD du NAS (`/mnt/storage-hot/pbs-datastore`), monté en NFS sur `/mnt/pbs-ssd` dans le PBS, stockage `pbs-ssd` dans Proxmox VE ([ims-pbs](/infrastructure/ims-pbs#datastores)).
   - Job de nuit du pool `backup` redirigé vers `pbs-ssd` ; premier passage complet en 12 min 30 sur `pve`, VM 104 comprise. Variable `backup_storage` d'ims-ops mise à jour.
   - L'ancien datastore `pve-backups` (HDD 3 To, rempli à 95 %) reste en place, sans nouvelles sauvegardes, jusqu'à son retrait.
   - Binaires Proxmox du PBS inutilisables depuis un shell `pct enter`, fonctionnels en SSH : administrer le PBS en SSH.

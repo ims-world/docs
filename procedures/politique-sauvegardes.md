@@ -28,16 +28,29 @@ last_reviewed: "2026-11-08"
 
 `just backup-list` affiche l'état réel du pool.
 
+### Fichiers des applications
+
+Depuis le 15/12/2026, le NAS envoie chaque nuit à 01:00 une sauvegarde de fichiers au PBS (`proxmox-backup-client`, groupe `host/ims-nas` dans `pve-ssd`), répliquée ensuite sur le DH2300 :
+
+| Archive | Dossier | Exclusions |
+| --- | --- | --- |
+| `immich.pxar` | `/mnt/storage-hot/immich-data` | `thumbs/`, `encoded-video/` (régénérés par Immich) |
+| `paperless.pxar` | `/mnt/storage-hot/paperless` | — |
+| `forgejo.pxar` | `/mnt/storage-hot/forgejo-data` | — |
+
+Les bases de données de ces applications sont sur la VM 104, sauvegardée avec le pool. Détail de la mise en place dans [ims-nas](/infrastructure/ims-nas#sauvegarde-et-reprise).
+
 ### Ce qui n'est pas sauvegardé
 
 | Données | Emplacement | Conséquence d'une perte |
 | --- | --- | --- |
 | Médiathèque HomeFlix | HDD du NAS | Se retélécharge |
-| Photos Immich, dépôts Forgejo, documents Paperless-ngx | SSD du NAS (`storage-hot`) | Perte définitive : aucune copie connue |
-| Originaux PhotoPrism | HDD du NAS | Perte définitive : aucune copie connue |
-| Sauvegardes PBS elles-mêmes | SSD du NAS | Plus aucune sauvegarde des invités |
+| Originaux PhotoPrism, rushs Insta360 et DJI | HDD du NAS et SSD du NAS (`insta360`), à regrouper dans le dossier `medias` du DH2300 | Perte définitive : risque accepté (données non critiques, pas de disque pour une seconde copie) |
+| Dossier `commun` du [DH2300](/infrastructure/ims-dh2300) | HDD 4 To du DH2300 | Instantanés quotidiens (14 jours) dans le même disque : perte définitive si le disque lâche |
 
-Le datastore PBS est sur le SSD du NAS, dans le même boîtier que les invités qu'il protège. La réplique sur une autre machine, la copie hors site des sauvegardes et la protection des données du NAS sont suivies dans la [feuille de route](/roadmap).
+### Copies des sauvegardes PBS
+
+Le datastore principal `pve-ssd` est sur le SSD du NAS, dans le même boîtier que les invités qu'il protège. Depuis le 15/12/2026, une synchronisation PBS en copie chaque nuit le contenu dans `pve-replique`, sur le [NAS DH2300](/infrastructure/ims-dh2300) : la perte du SSD ou du MS-01 laisse une copie sur une autre machine. Les deux copies restent dans le même logement ; la copie hors site et la protection des données du NAS sont suivies dans la [feuille de route](/roadmap).
 
 ## Planification
 
@@ -48,6 +61,7 @@ Le datastore PBS est sur le SSD du NAS, dans le même boîtier que les invités 
 | Chaque jour | Élagage : 7 quotidiennes, 4 hebdomadaires, 3 mensuelles | PBS |
 | Samedi 03:00 | Nettoyage des blocs inutilisés | PBS |
 | Dimanche 04:00 | Vérification d'intégrité : sauvegardes pas encore vérifiées, et revérification après 30 jours | PBS (**Datastore → Verify Jobs**) |
+| 05:00 chaque jour | Copie vers la réplique `pve-replique` (DH2300), puis élagage (6 mensuelles), nettoyage le samedi à 06:00, vérification mensuelle | PBS, détail dans [ims-pbs](/infrastructure/ims-pbs#tâches-planifiées) |
 
 La rétention est portée par le PBS, pas par le job Proxmox.
 

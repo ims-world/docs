@@ -57,6 +57,7 @@ Le DNS des VM créées par ims-ops est `1.1.1.1`.
 | [`ims-coolify-worker`](/infrastructure/lxc-coolify-worker) (LXC 105) | <code>{ips.coolifyWorkerLan}</code> | — | <code>{ips.coolifyWorker}</code> | `ims-pve-105-coolify-worker` |
 | [Home Assistant](/infrastructure/vm-home-assistant) (VM 106) | <code>{ips.haLan}</code> | — | <code>{ips.ha}</code> | `ims-pve-106-homeassistant` |
 | `lab-elo` (VM 107) | <code>{ips.labEloLan}</code> | — | <code>{ips.labElo}</code> | `lab-elo` |
+| [`ims-dh2300`](/infrastructure/ims-dh2300) (NAS UGREEN) | <code>{ips.dh2300Lan}</code> | — | — (route `192.168.1.53/32` par `pve`) | — |
 | [Raspberry Pi](/infrastructure/rpi-monitor) | — | — | <code>{ips.rpi}</code> | `ims-rpi-monitor` |
 
 Headscale réattribue d'anciennes adresses : une alerte de clé d'hôte SSH peut être légitime après la création d'une machine. Vérifier l'empreinte sur l'hôte avant d'effacer l'ancienne entrée (`ssh-keygen -R`).
@@ -76,7 +77,7 @@ Aucun port SSH d'administration n'est redirigé : l'administration se fait depui
 | Zone | Fonctionnement |
 | --- | --- |
 | Publique (OVH) | Enregistrement générique `*.ims-world.fr` vers l'IP publique de la Bbox : un nouveau sous-domaine fonctionne sans créer d'enregistrement. Certificats Let's Encrypt par défi DNS-01 (API OVH) |
-| Tailnet (Headscale) | `extra_records` : certains noms pointent vers l'IP tailnet de Traefik (<code>{ips.coolify}</code>) pour les clients du tailnet, par exemple `home.ims-world.fr` et `admin.vpn.ims-world.fr`. Liste dans [Headscale](/reseau/headscale-headplane) |
+| Tailnet (Headscale) | `extra_records` : certains noms pointent vers l'IP tailnet de Traefik (<code>{ips.coolify}</code>) pour les clients du tailnet, par exemple `home.ims-world.fr` et `admin.vpn.ims-world.fr` ; `smb-nas.ims-world.fr` pointe vers l'IP LAN du DH2300, joint par la route annoncée par `pve`. Liste dans [Headscale](/reseau/headscale-headplane) |
 | MagicDNS | `*.ts.ims-world.fr` |
 
 <Warning>

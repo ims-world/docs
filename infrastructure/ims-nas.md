@@ -102,7 +102,33 @@ Le NAS est exclu du pool `backup` : il héberge le datastore du PBS, qui ne peut
 vzdump 100 --mode stop --compress zstd --storage local
 ```
 
-La médiathèque n'est pas sauvegardée (elle se retélécharge). Le datastore PBS est sur le SSD depuis le 15/12/2026 : la réplique et la copie hors site des sauvegardes est suivie dans la [feuille de route](/roadmap).
+La médiathèque n'est pas sauvegardée (elle se retélécharge). Le datastore PBS est sur le SSD depuis le 15/12/2026 et répliqué chaque nuit sur le [DH2300](/infrastructure/ims-dh2300).
+
+### Sauvegarde des fichiers des applications
+
+Le NAS sauvegarde lui-même `immich-data` (hors `thumbs/` et `encoded-video/`), `paperless` et `forgejo-data` vers le PBS, chaque nuit à 01:00, en archives `pxar` du groupe `host/ims-nas` (voir la [politique de sauvegarde](/procedures/politique-sauvegardes#fichiers-des-applications)).
+
+| Élément | Valeur |
+| --- | --- |
+| Client | `proxmox-backup-client`, dépôt `pbs-client` de Proxmox |
+| Compte | Jeton `ims-nas@pbs!fichiers`, rôle `DatastoreBackup` sur `/datastore/pve-ssd` (compte et jeton) |
+| Connexion | Réseau interne : `10.10.10.3:pve-ssd` ; variables dans `/etc/pbs-client/env`, secret dans `/etc/pbs-client/secret` (root, `600`) |
+| Script | `/usr/local/sbin/sauvegarde-fichiers` (mode de détection `metadata` : seuls les fichiers modifiés sont relus) |
+| Planification | `sauvegarde-fichiers.timer`, 01:00, rattrapage au démarrage si l'heure est passée |
+| Alerte | Ntfy (topic `ims-alerts`, jeton de fail2ban) si le client échoue |
+| Gestion | Rôle `pbs_client` d'ims-ops (`host_vars/ims-nas.yml`) ; secret du jeton dans le coffre (`vault_pbs_token_ims_nas`) |
+
+```bash
+# Lancer à la main et suivre
+sudo systemctl start sauvegarde-fichiers
+journalctl -fu sauvegarde-fichiers
+```
+
+<Note>
+Ni le PBS ni Proxmox VE ne signalent un échec du client : l'alerte Ntfy vient du script lui-même. Une sauvegarde qui ne démarre pas du tout (timer arrêté) ne déclenche rien : l'âge de la dernière sauvegarde `host/ims-nas` reste visible dans l'interface du PBS.
+</Note>
+
+Le paquet `proxmox-backup-client` et `apt` (par `apt-key`) ne fonctionnent pas dans un shell `pct enter 100` : administrer le NAS en SSH, comme le PBS.
 
 ## Supervision
 

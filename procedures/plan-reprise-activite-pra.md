@@ -124,9 +124,20 @@ Même démarche, en inversant les rôles : retirer `pve-macmini` du cluster depu
 | Disque perdu | Effet | Reprise |
 | --- | --- | --- |
 | HDD 3 To | Médiathèque et originaux PhotoPrism perdus. Les invités continuent de tourner | Remplacer le disque, recréer `/mnt/storage`. Retélécharger la médiathèque |
-| SSD 4 To | Photos Immich, dépôts Forgejo, documents Paperless-ngx et **toutes les sauvegardes PBS** perdus, sans copie connue. Les invités continuent de tourner | Remplacer le disque, recréer `/mnt/storage-hot` et `pbs-datastore` (UID 34), créer un nouveau datastore, lancer immédiatement une sauvegarde du pool. Les dépôts miroirs de GitHub se resynchronisent ; le reste est perdu |
+| SSD 4 To | Photos Immich, dépôts Forgejo, documents Paperless-ngx et datastore principal `pve-ssd` perdus. Les invités continuent de tourner | Restaurer si besoin depuis le stockage `pbs-replique` (copie de la nuit précédente sur le [DH2300](/infrastructure/ims-dh2300)). Remplacer le disque, recréer `/mnt/storage-hot` et `pbs-datastore` (UID 34), créer un nouveau datastore `pve-ssd`, lancer immédiatement une sauvegarde du pool. Restaurer les fichiers d'Immich, Paperless-ngx et Forgejo depuis la sauvegarde `host/ims-nas` (`proxmox-backup-client restore`, ou l'explorateur de fichiers du PBS) ; les rushs Insta360 sont perdus |
 
 Les deux procédures d'ajout et de remplacement de disque sont dans [Ajouter un disque](/procedures/ajout-nouveau-disque).
+
+### Restaurer depuis la réplique
+
+Quand `pve-ssd` est indisponible, les mêmes commandes de restauration s'utilisent avec le stockage `pbs-replique` à la place de `pbs-ssd` (`pvesm list pbs-replique --vmid <vmid>`). La réplique a jusqu'à un jour de retard : elle est copiée à 05:00, après la sauvegarde de 02:00. Si le stockage n'existe plus côté Proxmox VE :
+
+```bash
+pvesm add pbs pbs-replique --server 192.168.1.51 --datastore pve-replique \
+  --username root@pam --fingerprint <empreinte> --prune-backups keep-all=1 --password
+```
+
+Aucun job de sauvegarde ne doit cibler `pbs-replique`.
 
 ### Perte du tailnet
 
