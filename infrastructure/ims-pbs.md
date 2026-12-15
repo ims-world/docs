@@ -10,7 +10,7 @@ import { ips } from "/snippets/variables.mdx";
 
 ## Fiche
 
-Le PBS reçoit chaque nuit les sauvegardes des invités du pool `backup`. Son datastore principal est sur le SSD du NAS, pas dans le conteneur.
+Le PBS reçoit chaque nuit les sauvegardes des invités du pool `backup`. Son datastore est sur le SSD du NAS, pas dans le conteneur.
 
 | Propriété | Valeur |
 | --- | --- |
@@ -36,20 +36,20 @@ Le PBS reçoit chaque nuit les sauvegardes des invités du pool `backup`. Son da
 
 ## Datastore
 
-Deux datastores, montés en NFS depuis le NAS. Depuis le 15/12/2026, la sauvegarde de nuit écrit dans `pve-ssd`. `pve-backups` ne reçoit plus rien : il garde l'historique antérieur et sera retiré après une semaine sans échec.
+Un seul datastore, monté en NFS depuis le SSD du NAS. Jusqu'au 15/12/2026, le datastore `pve-backups` était sur le HDD (`/mnt/storage/backups`, stockage `pbs-coolify`) ; son historique a été recopié dans `pve-ssd` avant son retrait.
 
-| Propriété | `pve-ssd` (principal) | `pve-backups` (ancien, à retirer) |
-| --- | --- | --- |
-| Chemin | `/mnt/pbs-ssd` | `/mnt/pbs-datastore` |
-| Source | `10.10.10.1:/mnt/storage-hot/pbs-datastore` (SSD du NAS) | `10.10.10.1:/mnt/storage/backups` (HDD du NAS) |
-| Stockage côté Proxmox VE | `pbs-ssd` | `pbs-coolify` |
+| Propriété | Valeur |
+| --- | --- |
+| Nom | `pve-ssd` |
+| Chemin | `/mnt/pbs-ssd` |
+| Source | `10.10.10.1:/mnt/storage-hot/pbs-datastore` (SSD du NAS) |
+| Stockage côté Proxmox VE | `pbs-ssd` |
 
 Le dossier `pbs-datastore` du SSD appartient à l'UID 34 (`backup` dans le PBS).
 
 ```text
 # /etc/fstab
-10.10.10.1:/mnt/storage-hot/pbs-datastore  /mnt/pbs-ssd        nfs  defaults,nofail,_netdev,vers=3  0 0
-10.10.10.1:/mnt/storage/backups            /mnt/pbs-datastore  nfs  defaults,nofail,_netdev,vers=3  0 0
+10.10.10.1:/mnt/storage-hot/pbs-datastore  /mnt/pbs-ssd  nfs  defaults,nofail,_netdev,vers=3  0 0
 ```
 
 <Note>
@@ -58,7 +58,7 @@ Le montage reste en NFS v3 : ce choix contournait un problème de MergerFS, reti
 
 ## Tâches planifiées
 
-La sauvegarde est lancée par Proxmox VE ; l'entretien des datastores est fait par le PBS, avec les mêmes réglages pour les deux.
+La sauvegarde est lancée par Proxmox VE ; l'entretien du datastore est fait par le PBS.
 
 <Steps>
   <Step title="Sauvegarde du pool backup, chaque jour à 02:00">

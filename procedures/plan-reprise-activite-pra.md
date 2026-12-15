@@ -123,8 +123,8 @@ Même démarche, en inversant les rôles : retirer `pve-macmini` du cluster depu
 
 | Disque perdu | Effet | Reprise |
 | --- | --- | --- |
-| HDD 3 To | Médiathèque et originaux PhotoPrism perdus, ainsi que l'ancien datastore `pve-backups` (historique antérieur au 15/12/2026). Les invités continuent de tourner | Remplacer le disque, recréer `/mnt/storage`. Retélécharger la médiathèque |
-| SSD 4 To | Photos Immich, dépôts Forgejo, documents Paperless-ngx et **toutes les sauvegardes PBS récentes** perdus, sans copie connue. Les invités continuent de tourner | Remplacer le disque, recréer `/mnt/storage-hot` et `pbs-datastore` (UID 34), créer un nouveau datastore, lancer immédiatement une sauvegarde du pool. Les dépôts miroirs de GitHub se resynchronisent ; le reste est perdu |
+| HDD 3 To | Médiathèque et originaux PhotoPrism perdus. Les invités continuent de tourner | Remplacer le disque, recréer `/mnt/storage`. Retélécharger la médiathèque |
+| SSD 4 To | Photos Immich, dépôts Forgejo, documents Paperless-ngx et **toutes les sauvegardes PBS** perdus, sans copie connue. Les invités continuent de tourner | Remplacer le disque, recréer `/mnt/storage-hot` et `pbs-datastore` (UID 34), créer un nouveau datastore, lancer immédiatement une sauvegarde du pool. Les dépôts miroirs de GitHub se resynchronisent ; le reste est perdu |
 
 Les deux procédures d'ajout et de remplacement de disque sont dans [Ajouter un disque](/procedures/ajout-nouveau-disque).
 
