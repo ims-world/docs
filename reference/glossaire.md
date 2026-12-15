@@ -24,14 +24,14 @@ last_reviewed: "2026-10-25"
 
 | Terme | Définition |
 | --- | --- |
-| `storage` | Partage du HDD de 3 To : médiathèque, photos RAW, documents, datastore PBS |
-| `storage-hot` | Partage du SSD de 4 To : Immich, Forgejo |
+| `storage` | Partage du HDD de 3 To : médiathèque, photos RAW, documents, ancien datastore PBS |
+| `storage-hot` | Partage du SSD de 4 To : Immich, Forgejo, Paperless-ngx, datastore PBS |
 | Bind-mount | Montage d'un dossier à un second emplacement. `/mnt/storage` est un bind-mount de `/mnt/disk1` |
 | FUSE, MergerFS | Système de fichiers en espace utilisateur. MergerFS agrégeait des disques sous `/mnt/storage` ; retiré le 23/10/2026 car incompatible avec un export NFS ([ADR-012](/history/adr/adr-012-retrait-de-mergerfs)) |
 | `ESTALE` | Erreur NFS « Stale file handle » : le client tient une référence que le serveur ne reconnaît plus |
 | Lien physique (hardlink) | Deuxième nom pour un même fichier, sans copie. Radarr et Sonarr relient ainsi les téléchargements à la bibliothèque |
 | PBS | Proxmox Backup Server : stocke les sauvegardes des invités par blocs dédupliqués |
-| Datastore | Espace de stockage du PBS (`pve-backups`, sur le HDD du NAS) |
+| Datastore | Espace de stockage du PBS (`pve-ssd`, sur le SSD du NAS) |
 | `vzdump` | Outil de sauvegarde de Proxmox VE ; vers un stockage PBS, il envoie des blocs, pas une archive |
 | Élagage (prune) | Suppression des sauvegardes au-delà de la rétention |
 

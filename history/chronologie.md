@@ -4,6 +4,13 @@ description: "Journal des chantiers du homelab, du plus récent au plus ancien."
 last_reviewed: "2026-11-08"
 ---
 
+<Update label="15/12/2026" description="Datastore PBS sur le SSD">
+  - Nouveau datastore `pve-ssd` sur le SSD du NAS (`/mnt/storage-hot/pbs-datastore`), monté en NFS sur `/mnt/pbs-ssd` dans le PBS, stockage `pbs-ssd` dans Proxmox VE ([ims-pbs](/infrastructure/ims-pbs#datastore)).
+  - Job de nuit du pool `backup` redirigé vers `pbs-ssd` ; premier passage complet en 12 min 30 sur `pve`, VM 104 comprise. Variable `backup_storage` d'ims-ops mise à jour.
+  - L'ancien datastore `pve-backups` (HDD 3 To, rempli à 95 %) reste en place, sans nouvelles sauvegardes, jusqu'à son retrait.
+  - Binaires Proxmox du PBS inutilisables depuis un shell `pct enter`, fonctionnels en SSH : administrer le PBS en SSH.
+</Update>
+
 <Update label="10/11/2026" description="Revue du code d'ims-ops, DNS du worker">
   - Revue complète d'ims-ops : journal persistant sans redémarrage, tâches partagées, jeton Ntfy et URL du battement de cœur hors de la ligne de commande ([ADR-015](/history/adr/adr-015-alerte-externe-battement-de-coeur)).
   - Worker 105 sans DNS depuis son passage en IP fixe ; `pve-macmini` repassé sur le DNS du LAN ([incident](/history/incidents/2026-11-10-dns-worker-105)).

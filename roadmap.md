@@ -13,7 +13,7 @@ Une ligne par chantier. Un chantier terminé passe dans **Réalisés**, avec un 
 | Chantier | Pourquoi | Où |
 | --- | --- | --- |
 | Protéger les données du NAS : photos Immich, dépôts Forgejo, documents Paperless-ngx, originaux PhotoPrism | Aucune copie aujourd'hui ; perte définitive si un disque lâche | NAS, [politique de sauvegarde](/procedures/politique-sauvegardes#ce-qui-nest-pas-sauvegardé) |
-| Copie hors site des sauvegardes PBS | Datastore et médiathèque sur le même HDD. Piste : Raspberry Pi avec disque, en synchronisation PBS | PBS |
+| Copie hors site des sauvegardes PBS | Datastore sur le SSD du NAS, sans autre copie. Piste : Raspberry Pi avec disque, en synchronisation PBS | PBS |
 | Export nocturne de Paperless-ngx vers le HDD du NAS | Seule copie des documents en attendant le NAS de sauvegarde ; préalable à la destruction de papiers et à l'import Google Drive | [Paperless-ngx](/services/paperless#données-et-sauvegarde) |
 | QDevice Corosync | Deux votes seulement : la perte d'un nœud fait perdre le quorum | Raspberry Pi |
 
@@ -23,7 +23,7 @@ Une ligne par chantier. Un chantier terminé passe dans **Réalisés**, avec un 
 | --- | --- | --- |
 | Passer n8n en 3.x | Après la sortie stable (décembre 2026) : rapport de migration, protection SSRF qui bloque le tailnet, sauvegarde préalable ; passage sans retour | [n8n](/services/n8n) |
 | Passer les applications forward-auth sur l'outpost intégré d'Authentik | Retirer le socket Docker monté en `root` dans le worker. Recréer dans le provider File le routeur `/outpost.goauthentik.io/` de chaque application, en priorité élevée et avec `vpn-only` là où il s'applique | [Authentik](/services/authentik) |
-| Utilisateur PBS dédié pour `pbs-coolify` | Le stockage se connecte avec `root@pam` | PBS |
+| Utilisateur PBS dédié pour `pbs-ssd` | Le stockage se connecte avec `root@pam` | PBS |
 | Harmoniser les DNS : Quad9 (`9.9.9.9`) pour les invités | Trois DNS coexistent : Bbox (nœuds, worker), Quad9 (NAS, PBS), Cloudflare (VM de `just vm`). À faire : `pct set 105 -nameserver 9.9.9.9` puis redémarrage du worker ; `vm_nameserver: 9.9.9.9` dans ims-ops ; domaine de recherche de `pve` : `ims-world.fr` au lieu de `ims.local` | Nœuds, ims-ops |
 | Pare-feu Proxmox | Non activé ; règles par nœud d'abord, console ouverte pendant l'activation | Nœuds |
 | Raccorder Windows (VM 102) en RDP dans Termix | Démarrage à la demande à étudier (plugin Proxmox Power) | [Termix](/services/termix) |
@@ -53,6 +53,7 @@ Une ligne par chantier. Un chantier terminé passe dans **Réalisés**, avec un 
 
 | Date | Chantier | Page |
 | --- | --- | --- |
+| 15/12/2026 | Datastore PBS principal sur le SSD du NAS (`pve-ssd`), job de nuit redirigé ; l'ancien datastore du HDD reste en place jusqu'à son retrait | [ims-pbs](/infrastructure/ims-pbs#datastore) |
 | 10/11/2026 | Paperless-ngx : gestion documentaire, tailnet, OIDC Authentik avec groupes | [Paperless-ngx](/services/paperless) |
 | 08/11/2026 | Mises à jour de seize services, dont trois de sécurité ; commande `just app-update` | [Administration avec ims-ops](/procedures/administration-ims-ops#mettre-à-jour-un-service-coolify) |
 | 06/11/2026 | Expressions `wud.tag.include` vérifiées sur tous les conteneurs surveillés : 18 corrigées, dont Forgejo épinglé en 11.0.16 | [WUD](/services/whatsupdocker) |

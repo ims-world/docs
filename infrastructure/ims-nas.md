@@ -31,10 +31,10 @@ Trois partages : deux en NFS pour les machines, un en SMB pour les ordinateurs.
 
 <CardGroup cols={3}>
   <Card color="#8B5CF6" title="/mnt/storage" icon="hard-drive">
-    HDD 3 To. NFS en lecture-écriture pour la VM 104 et le PBS (`10.10.10.0/24`), en lecture seule pour le LAN.
+    HDD 3 To. NFS en lecture-écriture pour la VM 104 et le PBS (`10.10.10.0/24`, ancien datastore), en lecture seule pour le LAN.
   </Card>
   <Card color="#8B5CF6" title="/mnt/storage-hot" icon="bolt">
-    SSD 4 To. NFS en lecture-écriture pour la VM 104 (`10.10.10.0/24`).
+    SSD 4 To. NFS en lecture-écriture pour la VM 104 et le PBS (`10.10.10.0/24`).
   </Card>
   <Card color="#8B5CF6" title="storage (SMB)" icon="folder-open">
     Compte `cmolotkoff`, depuis le LAN et le tailnet : <code>smb://{ips.nasLan}/storage</code>.
@@ -47,12 +47,12 @@ Chaque disque est un système de fichiers ext4 indépendant, transmis au contene
 
 | Disque | Référence | Monté sur | Exposé comme | Contenu |
 | --- | --- | --- | --- | --- |
-| HDD 3 To, ext4 | Seagate ST3000DM001 (`Z1F3N0NZ`) | `/mnt/disk1` (`mp0`) | `/mnt/storage` (bind-mount) | Médiathèque, PhotoPrism, documents, datastore PBS |
-| SSD 4 To, ext4 | Samsung 870 EVO (`S758NX0W713130Z`) | `/mnt/ssd-hot-raw` (`mp1`) | `/mnt/storage-hot` (bind-mount) | Immich, Forgejo |
+| HDD 3 To, ext4 | Seagate ST3000DM001 (`Z1F3N0NZ`) | `/mnt/disk1` (`mp0`) | `/mnt/storage` (bind-mount) | Médiathèque, PhotoPrism, documents, ancien datastore PBS |
+| SSD 4 To, ext4 | Samsung 870 EVO (`S758NX0W713130Z`) | `/mnt/ssd-hot-raw` (`mp1`) | `/mnt/storage-hot` (bind-mount) | Immich, Forgejo, Paperless-ngx, datastore PBS |
 
 ```text
 /mnt/storage       → /mnt/disk1        documents/  backups/  homeflix/  photoprism-data/
-/mnt/storage-hot   → /mnt/ssd-hot-raw  immich-data/  forgejo-data/
+/mnt/storage-hot   → /mnt/ssd-hot-raw  immich-data/  forgejo-data/  insta360/  paperless/  pbs-datastore/
 ```
 
 Le découpage en deux niveaux est expliqué dans l'[ADR-003](/history/adr/adr-003-partitionnement-stockage-nfs). Côté VM 104, les partages sont montés sur `/mnt/nas-storage` et `/mnt/nas-hot`.
@@ -102,7 +102,7 @@ Le NAS est exclu du pool `backup` : il héberge le datastore du PBS, qui ne peut
 vzdump 100 --mode stop --compress zstd --storage local
 ```
 
-La médiathèque n'est pas sauvegardée (elle se retélécharge). Le datastore PBS partage le HDD avec elle : la copie hors site des sauvegardes est suivie dans la [feuille de route](/roadmap).
+La médiathèque n'est pas sauvegardée (elle se retélécharge). Le datastore PBS est sur le SSD depuis le 15/12/2026 : la réplique et la copie hors site des sauvegardes est suivie dans la [feuille de route](/roadmap).
 
 ## Supervision
 
