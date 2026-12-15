@@ -4,6 +4,11 @@ description: "Journal des chantiers du homelab, du plus récent au plus ancien."
 last_reviewed: "2026-11-08"
 ---
 
+<Update label="15/12/2026" description="Sauvegarde des fichiers du NAS">
+  - Le [NAS](/infrastructure/ims-nas#sauvegarde-des-fichiers-des-applications) envoie chaque nuit à 01:00 `immich-data` (472 Go, hors miniatures et vidéos réencodées), `paperless` et `forgejo-data` au PBS, avec `proxmox-backup-client` et un jeton dédié `ims-nas@pbs!fichiers` ; copie répliquée sur le DH2300 à 05:00.
+  - Médias (originaux PhotoPrism, Insta360, DJI) laissés sans sauvegarde, risque accepté ; à regrouper dans un dossier `medias` du DH2300.
+</Update>
+
 <Update label="15/12/2026" description="NAS DH2300 et réplique PBS">
   - [NAS UGREEN DH2300](/infrastructure/ims-dh2300) mis en service sous UGOS 1.22.1 : IP fixe `192.168.1.53`, HDD 4 To en Btrfs (dossier `commun`, instantanés quotidiens conservés 14 jours), HDD 2 To en ext4 (dossier `pbs-replique`). Cloud UGREEN coupé (UGREENlink, DDNS, WebFind, télémétrie), accès à internet conservé pour les mises à jour.
   - Second datastore PBS `pve-replique` sur le DH2300 (NFS v3), alimenté chaque nuit à 05:00 par la synchronisation locale `replique-dh2300` depuis `pve-ssd` ; stockage `pbs-replique` dans Proxmox VE pour la restauration ([ims-pbs](/infrastructure/ims-pbs#datastores)). UGOS réapplique ses droits sur la racine du partage (mode `0`) : première synchronisation en échec, datastore déplacé dans le sous-dossier `datastore/`.

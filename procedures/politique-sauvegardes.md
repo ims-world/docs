@@ -28,13 +28,24 @@ last_reviewed: "2026-11-08"
 
 `just backup-list` affiche l'état réel du pool.
 
+### Fichiers des applications
+
+Depuis le 15/12/2026, le NAS envoie chaque nuit à 01:00 une sauvegarde de fichiers au PBS (`proxmox-backup-client`, groupe `host/ims-nas` dans `pve-ssd`), répliquée ensuite sur le DH2300 :
+
+| Archive | Dossier | Exclusions |
+| --- | --- | --- |
+| `immich.pxar` | `/mnt/storage-hot/immich-data` | `thumbs/`, `encoded-video/` (régénérés par Immich) |
+| `paperless.pxar` | `/mnt/storage-hot/paperless` | — |
+| `forgejo.pxar` | `/mnt/storage-hot/forgejo-data` | — |
+
+Les bases de données de ces applications sont sur la VM 104, sauvegardée avec le pool. Détail de la mise en place dans [ims-nas](/infrastructure/ims-nas#sauvegarde-et-reprise).
+
 ### Ce qui n'est pas sauvegardé
 
 | Données | Emplacement | Conséquence d'une perte |
 | --- | --- | --- |
 | Médiathèque HomeFlix | HDD du NAS | Se retélécharge |
-| Photos Immich, dépôts Forgejo, documents Paperless-ngx | SSD du NAS (`storage-hot`) | Perte définitive : aucune copie connue |
-| Originaux PhotoPrism | HDD du NAS | Perte définitive : aucune copie connue |
+| Originaux PhotoPrism, rushs Insta360 et DJI | HDD du NAS et SSD du NAS (`insta360`), à regrouper dans le dossier `medias` du DH2300 | Perte définitive : risque accepté (données non critiques, pas de disque pour une seconde copie) |
 | Dossier `commun` du [DH2300](/infrastructure/ims-dh2300) | HDD 4 To du DH2300 | Instantanés quotidiens (14 jours) dans le même disque : perte définitive si le disque lâche |
 
 ### Copies des sauvegardes PBS
