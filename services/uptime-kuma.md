@@ -43,7 +43,7 @@ Uptime Kuma tourne dans le réseau Docker de la VM 104, pas dans le tailnet. Tro
 <CardGroup cols={3}>
   <Card color="#16A34A" title="Services publics" icon="globe">Domaine public en HTTPS (Authentik, Vaultwarden, Headscale, Jellyfin, Seerr, Immich, Ntfy…) : teste le chemin complet, certificat compris.</Card>
   <Card color="#16A34A" title="Services restreints" icon="lock">Nom du conteneur sur le réseau Docker : par le domaine, la sonde serait refusée par `vpn-only` (fausse panne).</Card>
-  <Card color="#16A34A" title="Hôtes et hors Docker" icon="server">Port TCP, ou HTTPS pour Home Assistant : un ping prouve que la machine répond, pas le service.</Card>
+  <Card color="#16A34A" title="Hôtes et hors Docker" icon="server">Port TCP, ou HTTP sur le LAN pour Home Assistant : un ping prouve que la machine répond, pas le service.</Card>
 </CardGroup>
 
 Sondes internes :
@@ -58,7 +58,7 @@ Sondes internes :
 | Grafana | `http://grafana-rrw19kmye6gng961igtzqpgw:3000` |
 | Coolify | `http://coolify:8080` |
 
-Sondes d'infrastructure : `100.64.0.9:8006` (Proxmox), `100.64.0.2:8007` (PBS), `192.168.1.50:445` (SMB), `https://home.ims-world.fr` (Home Assistant, depuis le 24/10/2026).
+Sondes d'infrastructure : `100.64.0.9:8006` (Proxmox), `100.64.0.2:8007` (PBS), `192.168.1.50:445` (SMB), `http://192.168.1.131:80` (Home Assistant, par le LAN : le domaine est réservé au tailnet).
 
 ## Alertes
 

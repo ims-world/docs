@@ -32,8 +32,8 @@ L'accès normal passe par Traefik, depuis le tailnet ou le LAN. Les accès direc
 
 <CardGroup cols={3}>
   <Card color="#FF6B00" title="Home Assistant" icon="house-signal" href="https://home.ims-world.fr">HTTPS, tailnet ou LAN (`vpn-only`).</Card>
-  <Card color="#3B82F6" title="Accès direct" icon="ethernet">`http://192.168.1.92`, LAN.</Card>
-  <Card color="#3B82F6" title="Observer" icon="stethoscope">`http://192.168.1.92:4357`, LAN.</Card>
+  <Card color="#3B82F6" title="Accès direct" icon="ethernet">`http://192.168.1.131`, LAN.</Card>
+  <Card color="#3B82F6" title="Observer" icon="stethoscope">`http://192.168.1.131:4357`, LAN.</Card>
 </CardGroup>
 
 ```bash
@@ -66,7 +66,7 @@ flowchart LR
 ```
 
 1. Headscale résout `home.ims-world.fr` vers l'IP tailnet de Traefik (`extra_records`).
-2. Traefik termine le TLS, applique `vpn-only`, puis transmet à `http://192.168.1.92:80`.
+2. Traefik termine le TLS, applique `vpn-only`, puis transmet à `http://192.168.1.131:80`.
 3. Home Assistant fait confiance à l'en-tête `X-Forwarded-For` envoyé par Traefik.
 
 Routeur dans `/data/coolify/proxy/dynamic/vpn-only.yaml` :
@@ -84,7 +84,7 @@ http:
     homeassistant-admin:
       loadBalancer:
         servers:
-          - url: 'http://192.168.1.92:80'
+          - url: 'http://192.168.1.131:80'
 ```
 
 <Warning>
@@ -137,7 +137,7 @@ Sauvegardée chaque nuit dans le PBS (pool `backup`). Home Assistant propose aus
 
 ## Supervision
 
-Sonde Uptime Kuma sur `https://home.ims-world.fr`. Pas d'agent Alloy (appliance).
+Sonde Uptime Kuma sur `http://192.168.1.131:80` : le domaine, réservé au tailnet, refuserait la sonde. Pas d'agent Alloy (appliance).
 
 ## Voir aussi
 
