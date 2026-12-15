@@ -5,7 +5,7 @@ last_reviewed: "2026-11-08"
 ---
 
 <Update label="15/12/2026" description="Sauvegarde des fichiers du NAS">
-  - Le [NAS](/infrastructure/ims-nas#sauvegarde-des-fichiers-des-applications) envoie chaque nuit à 01:00 `immich-data` (472 Go, hors miniatures et vidéos réencodées), `paperless` et `forgejo-data` au PBS, avec `proxmox-backup-client` et un jeton dédié `ims-nas@pbs!fichiers` ; copie répliquée sur le DH2300 à 05:00.
+  - Le [NAS](/infrastructure/ims-nas#sauvegarde-des-fichiers-des-applications) envoie chaque nuit à 01:00 `immich-data` (472 Go, hors miniatures et vidéos réencodées), `paperless` et `forgejo-data` au PBS, avec `proxmox-backup-client` et un jeton dédié `ims-nas@pbs!fichiers` ; copie répliquée sur le DH2300 à 05:00. Mise en place reprise dans le rôle `pbs_client` d'ims-ops, avec alerte Ntfy en cas d'échec.
   - Médias (originaux PhotoPrism, Insta360, DJI) laissés sans sauvegarde, risque accepté ; à regrouper dans un dossier `medias` du DH2300.
 </Update>
 

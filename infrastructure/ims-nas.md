@@ -115,6 +115,8 @@ Le NAS sauvegarde lui-même `immich-data` (hors `thumbs/` et `encoded-video/`), 
 | Connexion | Réseau interne : `10.10.10.3:pve-ssd` ; variables dans `/etc/pbs-client/env`, secret dans `/etc/pbs-client/secret` (root, `600`) |
 | Script | `/usr/local/sbin/sauvegarde-fichiers` (mode de détection `metadata` : seuls les fichiers modifiés sont relus) |
 | Planification | `sauvegarde-fichiers.timer`, 01:00, rattrapage au démarrage si l'heure est passée |
+| Alerte | Ntfy (topic `ims-alerts`, jeton de fail2ban) si le client échoue |
+| Gestion | Rôle `pbs_client` d'ims-ops (`host_vars/ims-nas.yml`) ; secret du jeton dans le coffre (`vault_pbs_token_ims_nas`) |
 
 ```bash
 # Lancer à la main et suivre
@@ -122,9 +124,9 @@ sudo systemctl start sauvegarde-fichiers
 journalctl -fu sauvegarde-fichiers
 ```
 
-<Warning>
-Un échec de cette sauvegarde n'est notifié ni par le PBS ni par Proxmox VE. Contrôler l'âge de la dernière sauvegarde `host/ims-nas` dans l'interface du PBS en attendant l'alerte (feuille de route).
-</Warning>
+<Note>
+Ni le PBS ni Proxmox VE ne signalent un échec du client : l'alerte Ntfy vient du script lui-même. Une sauvegarde qui ne démarre pas du tout (timer arrêté) ne déclenche rien : l'âge de la dernière sauvegarde `host/ims-nas` reste visible dans l'interface du PBS.
+</Note>
 
 Le paquet `proxmox-backup-client` et `apt` (par `apt-key`) ne fonctionnent pas dans un shell `pct enter 100` : administrer le NAS en SSH, comme le PBS.
 

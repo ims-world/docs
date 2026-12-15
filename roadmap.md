@@ -12,7 +12,6 @@ Une ligne par chantier. Un chantier terminé passe dans **Réalisés**, avec un 
 
 | Chantier | Pourquoi | Où |
 | --- | --- | --- |
-| Alerte sur échec de la sauvegarde des fichiers du NAS, et reprise dans ims-ops | Ni le PBS ni Proxmox VE ne signalent un échec du client ; script, timer et jeton posés à la main | [ims-nas](/infrastructure/ims-nas#sauvegarde-des-fichiers-des-applications) |
 | Regrouper les médias (PhotoPrism, Insta360, DJI) dans le dossier `medias` du DH2300 | Libère le HDD 3 To et le SSD ; PhotoPrism à repointer | [DH2300](/infrastructure/ims-dh2300) |
 | Copie hors site des sauvegardes PBS | Deux copies (SSD du NAS et [DH2300](/infrastructure/ims-dh2300)), dans le même logement. Piste : Raspberry Pi avec disque, en synchronisation PBS | PBS |
 | Sauvegarder le dossier `commun` du DH2300 vers le MS-01 | Seules les copies des instantanés, sur le même disque | [DH2300](/infrastructure/ims-dh2300) |
