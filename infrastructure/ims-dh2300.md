@@ -53,7 +53,7 @@ Les dossiers partagés se gèrent dans l'app **Fichiers** (clic droit sur le dos
 | SMB | `commun` | Comptes UGOS ; <code>smb://{ips.dh2300Lan}</code> sur le LAN, `smb://smb-nas.ims-world.fr` depuis le tailnet |
 | NFS (v3 au plus) | `/volume2/pbs-replique` | Client <code>{ips.pbsLan}</code> seul, lecture et écriture, aucun mappage (no_root_squash), asynchrone, port privilégié |
 
-À la création, UGOS a donné au dossier `pbs-replique` le mode `000` : l'utilisateur `backup` du PBS ne pouvait pas écrire. Corrigé depuis le PBS par `chown 34:34` et `chmod 750` sur le point de montage.
+UGOS gère lui-même les droits de la racine d'un dossier partagé et les réapplique à tout moment (mode `0`, puis `777`) : un `chmod` depuis le client ne tient pas. Le datastore PBS est donc dans le sous-dossier `pbs-replique/datastore`, qui appartient à l'UID 34 (`backup` du PBS) et que UGOS ne modifie pas.
 
 ## Instantanés
 

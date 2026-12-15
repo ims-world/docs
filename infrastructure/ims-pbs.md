@@ -41,11 +41,13 @@ Deux datastores, montés en NFS. Les sauvegardes arrivent dans `pve-ssd` ; `pve-
 | Propriété | Principal | Réplique |
 | --- | --- | --- |
 | Nom | `pve-ssd` | `pve-replique` |
-| Chemin | `/mnt/pbs-ssd` | `/mnt/pbs-replique` |
+| Chemin | `/mnt/pbs-ssd` | `/mnt/pbs-replique/datastore` (montage sur `/mnt/pbs-replique`) |
 | Source | `10.10.10.1:/mnt/storage-hot/pbs-datastore` (SSD du NAS) | `192.168.1.53:/volume2/pbs-replique` (HDD 2 To du [DH2300](/infrastructure/ims-dh2300)) |
 | Stockage côté Proxmox VE | `pbs-ssd` (cible du job de nuit) | `pbs-replique` (restauration seule, aucun job ne l'utilise) |
 
 Les deux dossiers appartiennent à l'UID 34 (`backup` dans le PBS).
+
+Le datastore de la réplique est dans un sous-dossier, pas à la racine du partage : UGOS réapplique à tout moment ses propres droits sur la racine d'un dossier partagé (mode `0`), ce qui empêche `backup` d'y écrire ses verrous. La première synchronisation a échoué ainsi le 15/12/2026 (`Permission denied` sur les verrous et les chunks) ; le contenu a été déplacé dans `datastore/` et le chemin corrigé dans `/etc/proxmox-backup/datastore.cfg`.
 
 ```text
 # /etc/fstab

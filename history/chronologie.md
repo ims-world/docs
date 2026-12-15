@@ -6,7 +6,7 @@ last_reviewed: "2026-11-08"
 
 <Update label="15/12/2026" description="NAS DH2300 et réplique PBS">
   - [NAS UGREEN DH2300](/infrastructure/ims-dh2300) mis en service sous UGOS 1.22.1 : IP fixe `192.168.1.53`, HDD 4 To en Btrfs (dossier `commun`, instantanés quotidiens conservés 14 jours), HDD 2 To en ext4 (dossier `pbs-replique`). Cloud UGREEN coupé (UGREENlink, DDNS, WebFind, télémétrie), accès à internet conservé pour les mises à jour.
-  - Second datastore PBS `pve-replique` sur le DH2300 (NFS v3), alimenté chaque nuit à 05:00 par la synchronisation locale `replique-dh2300` depuis `pve-ssd` ; stockage `pbs-replique` dans Proxmox VE pour la restauration ([ims-pbs](/infrastructure/ims-pbs#datastores)). UGOS créait le dossier en mode `000` : droits corrigés depuis le PBS.
+  - Second datastore PBS `pve-replique` sur le DH2300 (NFS v3), alimenté chaque nuit à 05:00 par la synchronisation locale `replique-dh2300` depuis `pve-ssd` ; stockage `pbs-replique` dans Proxmox VE pour la restauration ([ims-pbs](/infrastructure/ims-pbs#datastores)). UGOS réapplique ses droits sur la racine du partage (mode `0`) : première synchronisation en échec, datastore déplacé dans le sous-dossier `datastore/`.
   - Accès par le tailnet : interface web sur `nas.ims-world.fr` (Traefik, `vpn-only`), SMB sur `smb-nas.ims-world.fr` par la route `192.168.1.53/32` annoncée par `pve` ([routeur de sous-réseau](/reseau/headscale-headplane#routeur-de-sous-réseau)). `pve-macmini` passé en `accept-routes=false` au préalable.
 </Update>
 
