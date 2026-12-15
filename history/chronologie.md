@@ -4,6 +4,16 @@ description: "Journal des chantiers du homelab, du plus récent au plus ancien."
 last_reviewed: "2026-11-08"
 ---
 
+<Update label="15/12/2026" description="PBS 4">
+  - [PBS](/infrastructure/ims-pbs) passé de 3.4.9 (Debian 12, hors support depuis le 31/08/2026) à 4.2.15 (Debian 13), après snapshot du conteneur. Disque système agrandi de 8 à 16 Go pour la mise à jour.
+  - Alertes de `pbs3to4` propres à un conteneur (noyau, NTP, grub, méta-paquet `proxmox-backup`) ignorées. Dépôt enterprise, réactivé par le paquet PBS 4, désactivé ; sources APT converties au format deb822.
+</Update>
+
+<Update label="15/12/2026" description="Retrait de l'ancien datastore PBS">
+  - Historique de `pve-backups` (66 sauvegardes depuis le 30/08/2026) recopié dans `pve-ssd` par une synchronisation locale, après retrait des sauvegardes du jour qui bloquaient la copie (une synchronisation PBS ignore les sauvegardes plus anciennes que la dernière présente dans la cible).
+  - Stockage `pbs-coolify`, datastore `pve-backups`, montage `/mnt/pbs-datastore` et dossier `/mnt/storage/backups` supprimés : HDD de 3 To passé de 95 % à 86 %.
+</Update>
+
 <Update label="15/12/2026" description="Datastore PBS sur le SSD">
   - Nouveau datastore `pve-ssd` sur le SSD du NAS (`/mnt/storage-hot/pbs-datastore`), monté en NFS sur `/mnt/pbs-ssd` dans le PBS, stockage `pbs-ssd` dans Proxmox VE ([ims-pbs](/infrastructure/ims-pbs#datastore)).
   - Job de nuit du pool `backup` redirigé vers `pbs-ssd` ; premier passage complet en 12 min 30 sur `pve`, VM 104 comprise. Variable `backup_storage` d'ims-ops mise à jour.

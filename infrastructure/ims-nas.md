@@ -31,7 +31,7 @@ Trois partages : deux en NFS pour les machines, un en SMB pour les ordinateurs.
 
 <CardGroup cols={3}>
   <Card color="#8B5CF6" title="/mnt/storage" icon="hard-drive">
-    HDD 3 To. NFS en lecture-écriture pour la VM 104 et le PBS (`10.10.10.0/24`, ancien datastore), en lecture seule pour le LAN.
+    HDD 3 To. NFS en lecture-écriture pour la VM 104 (`10.10.10.0/24`), en lecture seule pour le LAN.
   </Card>
   <Card color="#8B5CF6" title="/mnt/storage-hot" icon="bolt">
     SSD 4 To. NFS en lecture-écriture pour la VM 104 et le PBS (`10.10.10.0/24`).
@@ -47,11 +47,11 @@ Chaque disque est un système de fichiers ext4 indépendant, transmis au contene
 
 | Disque | Référence | Monté sur | Exposé comme | Contenu |
 | --- | --- | --- | --- | --- |
-| HDD 3 To, ext4 | Seagate ST3000DM001 (`Z1F3N0NZ`) | `/mnt/disk1` (`mp0`) | `/mnt/storage` (bind-mount) | Médiathèque, PhotoPrism, documents, ancien datastore PBS |
+| HDD 3 To, ext4 | Seagate ST3000DM001 (`Z1F3N0NZ`) | `/mnt/disk1` (`mp0`) | `/mnt/storage` (bind-mount) | Médiathèque, PhotoPrism, documents |
 | SSD 4 To, ext4 | Samsung 870 EVO (`S758NX0W713130Z`) | `/mnt/ssd-hot-raw` (`mp1`) | `/mnt/storage-hot` (bind-mount) | Immich, Forgejo, Paperless-ngx, datastore PBS |
 
 ```text
-/mnt/storage       → /mnt/disk1        documents/  backups/  homeflix/  photoprism-data/
+/mnt/storage       → /mnt/disk1        documents/  homeflix/  photoprism-data/
 /mnt/storage-hot   → /mnt/ssd-hot-raw  immich-data/  forgejo-data/  insta360/  paperless/  pbs-datastore/
 ```
 

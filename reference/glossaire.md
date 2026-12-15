@@ -24,7 +24,7 @@ last_reviewed: "2026-10-25"
 
 | Terme | Définition |
 | --- | --- |
-| `storage` | Partage du HDD de 3 To : médiathèque, photos RAW, documents, ancien datastore PBS |
+| `storage` | Partage du HDD de 3 To : médiathèque, photos RAW, documents |
 | `storage-hot` | Partage du SSD de 4 To : Immich, Forgejo, Paperless-ngx, datastore PBS |
 | Bind-mount | Montage d'un dossier à un second emplacement. `/mnt/storage` est un bind-mount de `/mnt/disk1` |
 | FUSE, MergerFS | Système de fichiers en espace utilisateur. MergerFS agrégeait des disques sous `/mnt/storage` ; retiré le 23/10/2026 car incompatible avec un export NFS ([ADR-012](/history/adr/adr-012-retrait-de-mergerfs)) |

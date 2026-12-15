@@ -10,16 +10,16 @@ import { ips } from "/snippets/variables.mdx";
 
 ## Fiche
 
-Le PBS reçoit chaque nuit les sauvegardes des invités du pool `backup`. Son datastore principal est sur le SSD du NAS, pas dans le conteneur.
+Le PBS reçoit chaque nuit les sauvegardes des invités du pool `backup`. Son datastore est sur le SSD du NAS, pas dans le conteneur.
 
 | Propriété | Valeur |
 | --- | --- |
 | Type | Conteneur LXC privilégié, fonctionnalité `mount=nfs` (montage NFS direct) |
 | Nœud et VMID | `pve`, 103 |
 | Noms | Proxmox `ims-pbs` · inventaire `ims-pbs` · tailnet `ims-pve-103-pbs` |
-| OS | Debian, Proxmox Backup Server |
+| OS | Debian 13, Proxmox Backup Server 4 (depuis le 15/12/2026) |
 | CPU et RAM | 2 cœurs · 1 Go |
-| Disques | Système local ; datastore sur NFS |
+| Disques | Système local de 16 Go ; datastore sur NFS |
 | IP LAN | <code>{ips.pbsLan}</code> ; réseau interne `vmbr1` : `10.10.10.3` |
 | IP tailnet | <code>{ips.pbs}</code> |
 | Sauvegarde | Hors pool `backup` ; archive locale chaque nuit à 03:00 sur le stockage `local` de `pve` (4 conservées) |
@@ -36,20 +36,20 @@ Le PBS reçoit chaque nuit les sauvegardes des invités du pool `backup`. Son da
 
 ## Datastore
 
-Deux datastores, montés en NFS depuis le NAS. Depuis le 15/12/2026, la sauvegarde de nuit écrit dans `pve-ssd`. `pve-backups` ne reçoit plus rien : il garde l'historique antérieur et sera retiré après une semaine sans échec.
+Un seul datastore, monté en NFS depuis le SSD du NAS. Jusqu'au 15/12/2026, le datastore `pve-backups` était sur le HDD (`/mnt/storage/backups`, stockage `pbs-coolify`) ; son historique a été recopié dans `pve-ssd` avant son retrait.
 
-| Propriété | `pve-ssd` (principal) | `pve-backups` (ancien, à retirer) |
-| --- | --- | --- |
-| Chemin | `/mnt/pbs-ssd` | `/mnt/pbs-datastore` |
-| Source | `10.10.10.1:/mnt/storage-hot/pbs-datastore` (SSD du NAS) | `10.10.10.1:/mnt/storage/backups` (HDD du NAS) |
-| Stockage côté Proxmox VE | `pbs-ssd` | `pbs-coolify` |
+| Propriété | Valeur |
+| --- | --- |
+| Nom | `pve-ssd` |
+| Chemin | `/mnt/pbs-ssd` |
+| Source | `10.10.10.1:/mnt/storage-hot/pbs-datastore` (SSD du NAS) |
+| Stockage côté Proxmox VE | `pbs-ssd` |
 
 Le dossier `pbs-datastore` du SSD appartient à l'UID 34 (`backup` dans le PBS).
 
 ```text
 # /etc/fstab
-10.10.10.1:/mnt/storage-hot/pbs-datastore  /mnt/pbs-ssd        nfs  defaults,nofail,_netdev,vers=3  0 0
-10.10.10.1:/mnt/storage/backups            /mnt/pbs-datastore  nfs  defaults,nofail,_netdev,vers=3  0 0
+10.10.10.1:/mnt/storage-hot/pbs-datastore  /mnt/pbs-ssd  nfs  defaults,nofail,_netdev,vers=3  0 0
 ```
 
 <Note>
@@ -58,7 +58,7 @@ Le montage reste en NFS v3 : ce choix contournait un problème de MergerFS, reti
 
 ## Tâches planifiées
 
-La sauvegarde est lancée par Proxmox VE ; l'entretien des datastores est fait par le PBS, avec les mêmes réglages pour les deux.
+La sauvegarde est lancée par Proxmox VE ; l'entretien du datastore est fait par le PBS.
 
 <Steps>
   <Step title="Sauvegarde du pool backup, chaque jour à 02:00">
@@ -84,7 +84,7 @@ Ce qui distingue ce conteneur des autres hôtes du parc.
 - Le PBS ne sauvegarde ni le NAS ni lui-même : il en dépend pour fonctionner.
 - DNS `9.9.9.9` déclaré dans Proxmox ; Tailscale sans le DNS du tailnet (corrigé le 10/11/2026, [incident](/history/incidents/2026-11-10-dns-worker-105)).
 - Le stockage `pbs-ssd` se connecte encore avec `root@pam`. Le remplacement par un utilisateur PBS limité à la sauvegarde est suivi dans la [feuille de route](/roadmap).
-- Administrer le PBS en SSH (<code>ssh cmolotkoff@{ips.pbsLan}</code>). Dans un shell ouvert par `pct enter 103`, les binaires Proxmox (`proxmox-backup-manager`, `proxmox-tape`) refusent de démarrer avec `cannot execute: required file not found`, alors qu'ils fonctionnent en SSH et par systemd (constaté le 15/12/2026, cause non identifiée).
+- Administrer le PBS en SSH (<code>ssh cmolotkoff@{ips.pbsLan}</code>). Dans un shell ouvert par `pct enter 103`, les binaires Proxmox (`proxmox-backup-manager`, `proxmox-tape`) refusent de démarrer avec `cannot execute: required file not found`, alors qu'ils fonctionnent en SSH et par systemd. Le défaut touche aussi `pct exec`, persiste après le passage en Debian 13 et vient donc de l'hôte (constaté le 15/12/2026, cause non identifiée).
 - En cas d'erreur `namespace not found` ou `ESTALE` à la sauvegarde, le datastore ne répond plus : remonter le partage et redémarrer les services PBS (voir [Dépannage](/procedures/depannage-courant)).
 - Écarts au [socle commun](/infrastructure/socle-commun) : envoi Alloy par `10.10.10.2` ; `zfs-mount` et `zfs-share` masqués (le paquet PBS installe ZFS, inutilisable dans un conteneur).
 
