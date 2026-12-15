@@ -64,6 +64,7 @@
               "infrastructure/labrax",
               "infrastructure/proxmox-host",
               "infrastructure/mac-mini",
+              "infrastructure/ims-dh2300",
               "infrastructure/rpi-monitor"
             ]
           },

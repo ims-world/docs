@@ -70,10 +70,35 @@ dns:
     - name: "home.ims-world.fr"
       type: "A"
       value: "100.64.0.4"
+    - name: "nas.ims-world.fr"
+      type: "A"
+      value: "100.64.0.4"
+    - name: "smb-nas.ims-world.fr"     # IP LAN du DH2300, par la route de pve
+      type: "A"
+      value: "192.168.1.53"
     # un enregistrement par service restreint au tailnet
 ```
 
 Ajouter l'enregistrement fait partie de la procédure [Restreindre un service au tailnet](/procedures/securiser-service-vpn-only).
+
+## Routeur de sous-réseau
+
+Depuis le 15/12/2026, `pve` annonce la route `192.168.1.53/32` : le tailnet joint le [NAS DH2300](/infrastructure/ims-dh2300) en SMB sans rien installer sur le NAS. Seule l'adresse du NAS est annoncée, pas le LAN entier.
+
+```bash
+# Sur pve
+echo 'net.ipv4.ip_forward = 1' > /etc/sysctl.d/99-tailscale.conf
+sysctl -p /etc/sysctl.d/99-tailscale.conf
+tailscale set --advertise-routes=192.168.1.53/32
+```
+
+Puis approuver la route dans Headplane (machine `pve`, **Routes**). Le SNAT reste actif : le NAS voit les connexions venir de <code>{ips.pveLan}</code>.
+
+<Warning>
+Un nœud du cluster ne doit pas accepter les routes du tailnet (`--accept-routes=false`) : `pve-macmini` l'acceptait et a été corrigé avant l'annonce, pour que le trafic Corosync ne passe jamais par le tailnet. L'audit d'ims-ops affiche ce réglage pour chaque hôte.
+</Warning>
+
+Un appareil du foyer avec Tailscale actif passe aussi par `pve` pour joindre le NAS, même sur le LAN : cela fonctionne, avec un débit moindre.
 
 ## Enrôlement par OIDC
 
