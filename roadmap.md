@@ -25,7 +25,6 @@ Une ligne par chantier. Un chantier terminé passe dans **Réalisés**, avec un 
 | Passer n8n en 3.x | Après la sortie stable (décembre 2026) : rapport de migration, protection SSRF qui bloque le tailnet, sauvegarde préalable ; passage sans retour | [n8n](/services/n8n) |
 | Passer les applications forward-auth sur l'outpost intégré d'Authentik | Retirer le socket Docker monté en `root` dans le worker. Recréer dans le provider File le routeur `/outpost.goauthentik.io/` de chaque application, en priorité élevée et avec `vpn-only` là où il s'applique | [Authentik](/services/authentik) |
 | Utilisateur PBS dédié pour `pbs-ssd` et `pbs-replique` | Les stockages se connectent avec `root@pam` | PBS |
-| Sonde Uptime Kuma pour le DH2300 | Aucune supervision du NAS UGREEN | [DH2300](/infrastructure/ims-dh2300#supervision) |
 | Pare-feu Proxmox | Non activé ; règles par nœud d'abord, console ouverte pendant l'activation | Nœuds |
 | Raccorder Windows (VM 102) en RDP dans Termix | Démarrage à la demande à étudier (plugin Proxmox Power) | [Termix](/services/termix) |
 | Renouveler la clé Headscale de `infra` | Expire le 18/10/2027 | [Headscale](/reseau/headscale-headplane) |
@@ -56,6 +55,7 @@ Une ligne par chantier. Un chantier terminé passe dans **Réalisés**, avec un 
 
 | Date | Chantier | Page |
 | --- | --- | --- |
+| 16/12/2026 | Agent Alloy, relevé SMART et sonde Uptime Kuma pour le DH2300 | [ims-dh2300](/infrastructure/ims-dh2300#supervision) |
 | 16/12/2026 | PhotoPrism et rushs Insta360 sur le DH2300 (dossier `rushs`) | [PhotoPrism](/services/photoprism) |
 | 15/12/2026 | Sauvegarde des fichiers d'Immich, Paperless-ngx et Forgejo vers le PBS | [Politique de sauvegarde](/procedures/politique-sauvegardes#fichiers-des-applications) |
 | 15/12/2026 | NAS DH2300 en service : partages SMB, réplique PBS `pve-replique`, accès par le tailnet | [ims-dh2300](/infrastructure/ims-dh2300) |
