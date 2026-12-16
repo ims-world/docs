@@ -4,6 +4,10 @@ description: "Journal des chantiers du homelab, du plus récent au plus ancien."
 last_reviewed: "2026-11-08"
 ---
 
+<Update label="16/12/2026" description="Tableaux Journaux et Système">
+  - Deux [tableaux Grafana](/services/monitoring#tableaux-de-bord) refaits : Journaux remplace « Logs — Vue d'ensemble », Système remplace « Node Exporter Full ». Anciens tableaux conservés dans le dossier à part.
+</Update>
+
 <Update label="16/12/2026" description="Tableaux de bord et alertes Grafana">
   - Sept nouveaux tableaux dans [Grafana](/services/monitoring#tableaux-de-bord) : Accueil (page d'accueil), Réseau, CrowdSec, Services, Conteneurs, Disques et Sauvegardes. Anciens tableaux conservés dans un dossier à part.
   - Six nouvelles [alertes](/services/monitoring#alertes) : disque à 95 %, sauvegarde de machine absente, sauvegarde des fichiers du NAS absente, secteurs défectueux, relevé SMART arrêté, certificat proche de l'expiration.

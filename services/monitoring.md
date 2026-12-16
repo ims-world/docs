@@ -96,10 +96,16 @@ Les tableaux sont dans le dossier Grafana `default`. « Accueil — IMS-WORLD »
 | Conteneurs — IMS-WORLD | Maison | État et ressources des conteneurs Docker |
 | Disques — IMS-WORLD | Maison | Occupation des volumes, SMART, températures, activité |
 | Sauvegardes — IMS-WORLD | Maison | Dernière sauvegarde par machine, durées, échecs, occupation des datastores |
-| Logs — Vue d'ensemble | Maison | Journaux filtrables par `$host`, `$job`, `$container`, `$level` |
-| Node Exporter Full | Grafana 1860, adapté | Système par hôte (variables `job=integrations/unix`, `host`) |
+| Journaux — IMS-WORLD | Maison | Sources en erreur, lecture des lignes, volume ; filtres par machine, source, niveau et texte |
+| Système — IMS-WORLD | Maison | Processeur, mémoire, volumes, réseau, saturation et températures d'une machine au choix |
 
-Les tableaux remplacés le 16/12/2026 sont conservés dans le dossier « Backup — anciens tableaux ».
+Les tableaux remplacés le 16/12/2026 sont conservés dans le dossier « Backup — anciens tableaux », dont « Node Exporter Full » (Grafana 1860), utile pour une mesure absente de « Système ».
+
+Lecture des tableaux « Système » et « Journaux » :
+
+- Dans un conteneur LXC, la charge, la pression, les débits de disque et la durée de marche sont ceux du nœud Proxmox VE. « Système » ne les affiche pas pour un LXC : choisir son nœud.
+- Le niveau d'une ligne de journal est déduit de son texte par Loki : le nombre d'erreurs est un ordre de grandeur. Les lignes d'accès de Traefik n'y sont pas comptées, car une adresse contenant « error » suffisait à les classer en erreur.
+- « Source contient » accepte une partie du nom d'un conteneur ou d'un service systemd (`forgejo`, `ssh`).
 
 ## Alertes
 
@@ -151,7 +157,6 @@ Prometheus et Loki sont sur le disque local de la VM 104 et sauvegardés avec el
   docker run --rm -v "$PWD/loki.yml:/etc/loki/local-config.yaml:ro" grafana/loki:<version> -config.file=/etc/loki/local-config.yaml -verify-config
   ```
 
-- Journaux systemd dans « Logs — Vue d'ensemble » : régler `$container` sur `All`, sinon seules les entrées de conteneurs s'affichent.
 
 ## Pièges connus
 
