@@ -6,7 +6,7 @@ last_reviewed: "2026-11-08"
 
 <Update label="16/12/2026" description="PhotoPrism sur le DH2300">
   - Dossier partagé `rushs` créé sur le HDD 4 To du [DH2300](/infrastructure/ims-dh2300), exporté en NFS vers la VM 104 (`/mnt/dh2300-rushs`).
-  - Copie de `photoprism-data` (615 Go) et `insta360` (173 Go) depuis le NAS par rsync, puis bascule de [PhotoPrism](/services/photoprism) : application arrêtée, dernière passe sans écart, volumes du compose repointés. Anciennes copies conservées une semaine.
+  - Copie de `photoprism-data` (615 Go) et `insta360` (173 Go) depuis le NAS par rsync, puis bascule de [PhotoPrism](/services/photoprism) : application arrêtée, dernière passe sans écart, volumes du compose repointés. Anciennes copies supprimées du NAS le jour même (615 Go libérés sur le HDD, 173 Go sur le SSD).
   - Premier essai : montage refusé (règle NFS absente) alors que la copie était lancée, qui écrivait sur le disque local de la VM 104 ; arrêtée et nettoyée à temps. La commande vérifie désormais le montage (`mountpoint`) avant de copier.
 </Update>
 
