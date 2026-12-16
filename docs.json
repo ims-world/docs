@@ -103,6 +103,7 @@
               "services/monitoring",
               "services/uptime-kuma",
               "services/ntfy",
+              "services/bark",
               "services/dozzle",
               "services/whatsupdocker"
             ]

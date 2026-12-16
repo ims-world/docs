@@ -4,6 +4,10 @@ description: "Journal des chantiers du homelab, du plus récent au plus ancien."
 last_reviewed: "2026-11-08"
 ---
 
+<Update label="16/12/2026" description="Bark en test">
+  - [Bark](/services/bark) v2.4.0 déployé sur la VM 104, restreint au tailnet (`bark.ims-world.fr`), pour remplacer progressivement [Ntfy](/services/ntfy) dans les notifications sur iPhone. Notifications reçues aussi hors du tailnet, la livraison passant par APNs.
+</Update>
+
 <Update label="16/12/2026" description="Alertes Grafana en deux niveaux">
   - [Alertes](/services/monitoring#alertes) critiques envoyées sur un topic Ntfy à part, `CRITICAL`, en priorité maximale ; les autres restent sur `ims-alerts`, en priorité normale.
   - Quatre nouvelles règles : disque bientôt plein, disque trop chaud, service systemd en échec, échec d'ingestion Paperless-ngx.
