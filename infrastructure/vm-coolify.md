@@ -90,7 +90,7 @@ Le pilote `i915` vient du métapaquet `linux-modules-extra-generic`, qui doit re
 
 Ce qui distingue cette VM des autres hôtes du parc.
 
-- Écarts au [socle commun](/infrastructure/socle-commun) : root par clé (Coolify gère son hôte en SSH), envoi Alloy par `10.10.10.2`, collecteurs Docker et Traefik, `termix-usr` accepté aussi depuis `10.0.1.0/24`.
+- Écarts au [socle commun](/infrastructure/socle-commun) : root par clé (Coolify gère son hôte en SSH), envoi Alloy par `10.10.10.2`, collecteurs Docker et Traefik, Alloy exécuté sous root (`alloy_run_as_root`), `termix-usr` accepté aussi depuis `10.0.1.0/24`.
 - Les domaines restreints au tailnet ne sont pas déclarés dans l'interface Coolify mais dans `/data/coolify/proxy/dynamic/vpn-only.yaml` (voir [Traefik](/reseau/traefik-proxy)).
 - Accès aux fichiers de Coolify sans `sudo`, par ACL :
 

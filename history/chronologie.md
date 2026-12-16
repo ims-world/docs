@@ -4,6 +4,13 @@ description: "Journal des chantiers du homelab, du plus récent au plus ancien."
 last_reviewed: "2026-11-08"
 ---
 
+<Update label="16/12/2026" description="Alertes Grafana en deux niveaux">
+  - [Alertes](/services/monitoring#alertes) critiques envoyées sur un topic Ntfy à part, `CRITICAL`, en priorité maximale ; les autres restent sur `ims-alerts`, en priorité normale.
+  - Quatre nouvelles règles : disque bientôt plein, disque trop chaud, service systemd en échec, échec d'ingestion Paperless-ngx.
+  - Conteneurs du [worker 105](/infrastructure/lxc-coolify-worker) enfin visibles : Alloy n'avait pas accès au socket de containerd. Réglage posé à la main sur la VM 104 en août repris dans ims-ops (`alloy_run_as_root`) et appliqué au worker.
+  - Repères des sauvegardes et des démarrages sur les tableaux Accueil, Système, Disques, Réseau et Conteneurs.
+</Update>
+
 <Update label="16/12/2026" description="Supervision du DH2300">
   - Agent Alloy 1.18.1 et relevé SMART installés sur le [DH2300](/infrastructure/ims-dh2300#supervision), hors ims-ops : métriques, journaux et santé des deux disques dans Grafana. Sonde Uptime Kuma sur l'interface web.
   - Tableaux Accueil, Disques et Système complétés. « Disque plein » et « Disque critique » suivent désormais les volumes Btrfs et lisent ceux du DH2300 à la source, plus par les montages NFS.
