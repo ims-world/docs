@@ -45,7 +45,7 @@ Les bases de données de ces applications sont sur la VM 104, sauvegardée avec 
 | Données | Emplacement | Conséquence d'une perte |
 | --- | --- | --- |
 | Médiathèque HomeFlix | HDD du NAS | Se retélécharge |
-| Originaux PhotoPrism, rushs Insta360 et DJI | HDD du NAS et SSD du NAS (`insta360`), à regrouper dans le dossier `medias` du DH2300 | Perte définitive : risque accepté (données non critiques, pas de disque pour une seconde copie) |
+| Originaux PhotoPrism, rushs Insta360 et DJI | Dossier `rushs` du [DH2300](/infrastructure/ims-dh2300) (depuis le 16/12/2026) | Perte définitive : risque accepté (données non critiques, pas de disque pour une seconde copie) |
 | Dossier `commun` du [DH2300](/infrastructure/ims-dh2300) | HDD 4 To du DH2300 | Instantanés quotidiens (14 jours) dans le même disque : perte définitive si le disque lâche |
 
 ### Copies des sauvegardes PBS

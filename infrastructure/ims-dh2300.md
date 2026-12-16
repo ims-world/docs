@@ -40,6 +40,7 @@ Boîtier NAS distinct du MS-01. Il porte les fichiers partagés du foyer, ouvert
 | Volume | Système de fichiers | Dossier partagé | Usage |
 | --- | --- | --- | --- |
 | Volume 1 (4 To) | Btrfs | `commun` | Fichiers du foyer, en SMB. Corbeille activée, réservée aux administrateurs ; sous-dossiers masqués aux comptes sans droit |
+| Volume 1 (4 To) | Btrfs | `rushs` | Originaux et métadonnées de [PhotoPrism](/services/photoprism) (`photoprism/`), vidéos Insta360 (`insta360/`) et DJI. Pas de corbeille ; non sauvegardé, risque accepté |
 | Volume 2 (2 To) | ext4 | `pbs-replique` | Datastore `pve-replique` du [PBS](/infrastructure/ims-pbs#datastores), en NFS. Masqué dans « Réseau », sans corbeille ni instantané |
 
 Le Volume 1 est en Btrfs pour les instantanés de l'app **Instantané** (UGOS ne les propose que sur Btrfs). Le Volume 2 reste en ext4 : le PBS déduplique et vérifie lui-même ses données.
@@ -51,6 +52,7 @@ Les dossiers partagés se gèrent dans l'app **Fichiers** (clic droit sur le dos
 | Protocole | Cible | Règle |
 | --- | --- | --- |
 | SMB | `commun` | Comptes UGOS ; <code>smb://{ips.dh2300Lan}</code> sur le LAN, `smb://smb-nas.ims-world.fr` depuis le tailnet |
+| NFS (v3 au plus) | `/volume1/rushs` | Client <code>{ips.coolifyLan}</code> seul (VM 104, montage `/mnt/dh2300-rushs`), lecture et écriture, aucun mappage, asynchrone |
 | NFS (v3 au plus) | `/volume2/pbs-replique` | Client <code>{ips.pbsLan}</code> seul, lecture et écriture, aucun mappage (no_root_squash), asynchrone, port privilégié |
 
 UGOS gère lui-même les droits de la racine d'un dossier partagé et les réapplique à tout moment (mode `0`, puis `777`) : un `chmod` depuis le client ne tient pas. Le datastore PBS est donc dans le sous-dossier `pbs-replique/datastore`, qui appartient à l'UID 34 (`backup` du PBS) et que UGOS ne modifie pas.
@@ -80,7 +82,7 @@ Rien n'est installé sur le NAS pour l'accès à distance, et rien n'est ouvert 
 
 | Perte | Effet | Reprise |
 | --- | --- | --- |
-| Disque de 4 To | Dossier `commun` perdu, instantanés compris | Aucune copie aujourd'hui (sauvegarde des fichiers du NAS vers le MS-01 à mettre en place) |
+| Disque de 4 To | Dossiers `commun` et `rushs` perdus, instantanés compris ; PhotoPrism vide | Aucune copie de `commun` aujourd'hui (sauvegarde vers le MS-01 à mettre en place) ; `rushs` : perte acceptée |
 | Disque de 2 To | Réplique PBS perdue ; le datastore principal `pve-ssd` reste intact | Remplacer le disque, recréer `pbs-replique` et sa règle NFS, recréer le datastore `pve-replique` et relancer la synchronisation |
 | Boîtier | Les deux volumes inaccessibles | Idem, sur un nouveau boîtier |
 

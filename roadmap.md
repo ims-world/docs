@@ -12,7 +12,7 @@ Une ligne par chantier. Un chantier terminé passe dans **Réalisés**, avec un 
 
 | Chantier | Pourquoi | Où |
 | --- | --- | --- |
-| Regrouper les médias (PhotoPrism, Insta360, DJI) dans le dossier `medias` du DH2300 | Libère le HDD 3 To et le SSD ; PhotoPrism à repointer | [DH2300](/infrastructure/ims-dh2300) |
+| Supprimer les anciennes copies des médias après une semaine de PhotoPrism sur le DH2300 | `photoprism-data` sur le HDD du NAS (615 Go) et `insta360` sur le SSD (173 Go), copiés dans `rushs` le 16/12/2026 | NAS |
 | Copie hors site des sauvegardes PBS | Deux copies (SSD du NAS et [DH2300](/infrastructure/ims-dh2300)), dans le même logement. Piste : Raspberry Pi avec disque, en synchronisation PBS | PBS |
 | Sauvegarder le dossier `commun` du DH2300 vers le MS-01 | Seules les copies des instantanés, sur le même disque | [DH2300](/infrastructure/ims-dh2300) |
 | Export nocturne de Paperless-ngx vers le HDD du NAS | Seule copie des documents en attendant le NAS de sauvegarde ; préalable à la destruction de papiers et à l'import Google Drive | [Paperless-ngx](/services/paperless#données-et-sauvegarde) |
@@ -57,6 +57,7 @@ Une ligne par chantier. Un chantier terminé passe dans **Réalisés**, avec un 
 
 | Date | Chantier | Page |
 | --- | --- | --- |
+| 16/12/2026 | PhotoPrism et rushs Insta360 sur le DH2300 (dossier `rushs`) | [PhotoPrism](/services/photoprism) |
 | 15/12/2026 | Sauvegarde des fichiers d'Immich, Paperless-ngx et Forgejo vers le PBS | [Politique de sauvegarde](/procedures/politique-sauvegardes#fichiers-des-applications) |
 | 15/12/2026 | NAS DH2300 en service : partages SMB, réplique PBS `pve-replique`, accès par le tailnet | [ims-dh2300](/infrastructure/ims-dh2300) |
 | 15/12/2026 | PBS 4.2 sur Debian 13 | [ims-pbs](/infrastructure/ims-pbs) |

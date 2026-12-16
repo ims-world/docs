@@ -35,14 +35,14 @@ docker exec -it $(docker ps -qf "name=photoprism_photoprism") photoprism index  
 | Hôte | VM 104 |
 | Coolify | UUID `yfotvbtkqj8cqw5alox6gfpr`, chemin `/data/coolify/services/yfotvbtkqj8cqw5alox6gfpr/` |
 | Image | `photoprism/photoprism:261029`, `mariadb:11.8.8` |
-| Données | Originaux et métadonnées sur le HDD du NAS (`/mnt/nas-storage/photoprism-data/`) ; base MariaDB dans un volume local (`photoprism-mariadb-data`) |
-| Sauvegarde | Base avec la VM 104 ; **originaux non sauvegardés** |
+| Données | Originaux et métadonnées sur le [DH2300](/infrastructure/ims-dh2300) (`/mnt/dh2300-rushs/photoprism/`, depuis le 16/12/2026) ; base MariaDB dans un volume local (`photoprism-mariadb-data`) |
+| Sauvegarde | Base avec la VM 104 ; **originaux non sauvegardés** (risque accepté, données non critiques) |
 | Supervision | Sonde Uptime Kuma |
 | Mise en service | 17/08/2026 |
 
 ## Fonctionnement
 
-Les fichiers sont sur le NAS, la base sur le disque local de la VM 104.
+Les fichiers sont dans le dossier `rushs` du DH2300 (HDD 4 To, monté en NFS sur la VM 104), la base sur le disque local de la VM 104. Si le DH2300 n'est pas joignable au démarrage de la VM, Docker crée des dossiers vides à la place du montage : redémarrer PhotoPrism une fois le partage monté.
 
 <CardGroup cols={3}>
   <Card color="#8B5CF6" title="originals/" icon="images">Photos et fichiers RAW.</Card>
