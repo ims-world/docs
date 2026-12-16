@@ -59,7 +59,7 @@ flowchart LR
 
 <CardGroup cols={2}>
   <Card color="#16A34A" title="Agents Alloy" icon="satellite-dish">
-    Envoi par écriture distante. Un agent par hôte géré, installé par ims-ops. Destination `10.10.10.2` pour le NAS, le PBS et la VM 104, `192.168.1.52` pour les autres ; jamais par le tailnet.
+    Envoi par écriture distante. Un agent par hôte géré, installé par ims-ops ; celui du [DH2300](/infrastructure/ims-dh2300#supervision) est installé à la main. Destination `10.10.10.2` pour le NAS, le PBS et la VM 104, `192.168.1.52` pour les autres ; jamais par le tailnet.
   </Card>
   <Card color="#16A34A" title="Uptime Kuma" icon="heart-pulse">
     Lu par Prometheus sur `/metrics`, avec authentification ; clé dans `config/uptime-kuma-api-key.txt`, montée en lecture seule.
@@ -68,7 +68,7 @@ flowchart LR
     Lu par Prometheus sur `coolify-proxy:8080`.
   </Card>
   <Card color="#8B5CF6" title="SMART des disques" icon="hard-drive">
-    Fichier texte lu par Alloy, écrit par `smartmon.sh` toutes les 5 minutes sur les deux nœuds.
+    Fichier texte lu par Alloy, écrit par `smartmon.sh` toutes les 5 minutes sur les deux nœuds et le DH2300.
   </Card>
 </CardGroup>
 
@@ -81,7 +81,7 @@ Les collecteurs propres à certains hôtes (Docker, Traefik, SMART, `hwmon` dés
 */5 * * * * root /usr/local/bin/smartmon.sh > /var/lib/node_exporter/textfile_collector/smartmon.prom.$$ && mv /var/lib/node_exporter/textfile_collector/smartmon.prom.$$ /var/lib/node_exporter/textfile_collector/smartmon.prom
 ```
 
-Le script utilise `smartctl -n standby` : un disque en veille n'est pas réveillé (`smartmon_device_active = 0`), ce qui respecte la mise en veille du HDD après 30 minutes.
+Sur le DH2300, une minuterie systemd remplace cette tâche cron. Le script utilise `smartctl -n standby` : un disque en veille n'est pas réveillé (`smartmon_device_active = 0`), ce qui respecte la mise en veille du HDD après 30 minutes.
 
 ## Tableaux de bord
 
@@ -129,7 +129,7 @@ Grafana évalue les règles chaque minute et envoie les alertes au topic Ntfy `i
 Particularités des requêtes :
 
 - **Host down** compare l'heure à la dernière mesure reçue sur 7 jours : `time() - max by (host) (max_over_time(node_time_seconds{host!="lab-elo"}[7d]))`. Sans cette fenêtre, un hôte muet disparaît de la requête et l'alerte passe à « Résolu ».
-- **Disque plein** et **Disque critique** ignorent les montages qui répètent un volume déjà suivi (`/mnt/disk1`, `/mnt/nas-storage`, `/mnt/pbs-ssd`, etc.). Un nouveau montage de ce type s'ajoute à l'exclusion `mountpoint!~`.
+- **Disque plein** et **Disque critique** ignorent les montages qui répètent un volume déjà suivi (`/mnt/disk1`, `/mnt/nas-storage`, `/mnt/pbs-ssd`, etc.). Les volumes du DH2300 sont suivis par son agent, pas par les montages NFS. Un nouveau montage de ce type s'ajoute à l'exclusion `mountpoint!~`.
 - **Sauvegarde de machine absente** lit dans Loki les lignes `Finished Backup of VM` de Proxmox VE. Une machine retirée du pool déclenche l'alerte pendant 7 jours.
 - La synchronisation vers le DH2300 n'est pas couverte : le PBS ne journalise que ses échecs.
 

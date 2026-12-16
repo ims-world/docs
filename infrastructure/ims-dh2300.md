@@ -76,7 +76,8 @@ Rien n'est installé sur le NAS pour l'accès à distance, et rien n'est ouvert 
 
 - **Cloud UGREEN coupé, internet conservé** : UGREENlink, DDNS, WebFind et le programme d'amélioration (télémétrie) sont désactivés ; le NAS garde l'accès à internet pour ses mises à jour.
 - Pas de RAID : la capacité des deux disques ne le permet pas. La perte d'un disque fait perdre son volume.
-- Hors gestion ims-ops : appliance administrée par son interface web, déclarée en commentaire dans `inventory/hosts.yml`.
+- Hors gestion ims-ops : appliance administrée par son interface web, déclarée en commentaire dans `inventory/hosts.yml`. L'agent de supervision est installé à la main ([Supervision](#supervision)).
+- Pas de Docker : UGREEN ne le prend pas en charge sur ce modèle.
 
 ## Sauvegarde et reprise
 
@@ -88,7 +89,26 @@ Rien n'est installé sur le NAS pour l'accès à distance, et rien n'est ouvert 
 
 ## Supervision
 
-Pas d'agent Alloy (appliance). SMART vérifié à la mise en service (test court, deux disques sains).
+Agent Alloy installé hors ims-ops depuis le 16/12/2026. Il envoie métriques et journal systemd à la VM 104 (`192.168.1.52`) sous l'étiquette `ims-dh2300`.
+
+| Élément | Réglage |
+| --- | --- |
+| Agent | Service `alloy`, compte temporaire sans droits root, mémoire plafonnée à 700 Mo, tampon en mémoire (`/run/alloy`). Aucun port ouvert sur le LAN |
+| SMART | Minuterie `smartmon.timer`, toutes les 5 minutes, avec le [script des nœuds](/services/monitoring#smart) ; un disque en veille n'est pas réveillé |
+| Volumes | Images système d'UGOS (squashfs, toujours pleines à 100 %) exclues de la collecte |
+| Kit d'installation | `~/supervision` du compte administrateur, sur le Volume 1 : binaire, configuration, unités systemd et `install.sh` |
+
+Tableaux [Grafana](/services/monitoring#tableaux-de-bord) : Accueil, Disques, Système et Journaux. Une sonde [Uptime Kuma](/services/uptime-kuma) vérifie aussi le port de l'interface web, indépendamment de l'agent.
+
+### Réinstaller l'agent
+
+Une mise à jour d'UGOS peut effacer l'agent ; l'alerte « Host down » le signale. Activer SSH dans **Panneau de configuration → Terminal**, puis relancer le script, qui répare aussi une installation incomplète :
+
+```bash
+ssh -t <compte>@192.168.1.53 'sudo bash ~/supervision/install.sh'
+```
+
+L'option `--remove` retire l'agent et le relevé SMART. SSH ne sert pas à la supervision : il peut rester désactivé le reste du temps.
 
 ## Voir aussi
 

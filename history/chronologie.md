@@ -4,6 +4,12 @@ description: "Journal des chantiers du homelab, du plus récent au plus ancien."
 last_reviewed: "2026-11-08"
 ---
 
+<Update label="16/12/2026" description="Supervision du DH2300">
+  - Agent Alloy 1.18.1 et relevé SMART installés sur le [DH2300](/infrastructure/ims-dh2300#supervision), hors ims-ops : métriques, journaux et santé des deux disques dans Grafana. Sonde Uptime Kuma sur l'interface web.
+  - Tableaux Accueil, Disques et Système complétés. « Disque plein » et « Disque critique » suivent désormais les volumes Btrfs et lisent ceux du DH2300 à la source, plus par les montages NFS.
+  - Docker écarté, non pris en charge par UGREEN sur ce modèle : agent en service systemd, avec un script de réinstallation conservé sur le Volume 1.
+</Update>
+
 <Update label="16/12/2026" description="Tableaux Journaux et Système">
   - Deux [tableaux Grafana](/services/monitoring#tableaux-de-bord) refaits : Journaux remplace « Logs — Vue d'ensemble », Système remplace « Node Exporter Full ». Anciens tableaux conservés dans le dossier à part.
 </Update>

@@ -58,7 +58,7 @@ Sondes internes :
 | Grafana | `http://grafana-rrw19kmye6gng961igtzqpgw:3000` |
 | Coolify | `http://coolify:8080` |
 
-Sondes d'infrastructure : `100.64.0.9:8006` (Proxmox), `100.64.0.2:8007` (PBS), `192.168.1.50:445` (SMB), `http://192.168.1.131:80` (Home Assistant, par le LAN : le domaine est réservé au tailnet).
+Sondes d'infrastructure : `100.64.0.9:8006` (Proxmox), `100.64.0.2:8007` (PBS), `192.168.1.50:445` (SMB), `192.168.1.53:9999` (interface web du DH2300), `http://192.168.1.131:80` (Home Assistant, par le LAN : le domaine est réservé au tailnet).
 
 ## Alertes
 

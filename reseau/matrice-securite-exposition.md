@@ -93,7 +93,7 @@ flowchart LR
 | VM 104 (Coolify) | Worker 105, VM 104 | 22 | Root par clé, déploiements Coolify |
 | VM 104 (Traefik) | Worker 105, Home Assistant, DH2300 | 80, 9999 et ports applicatifs | Trafic HTTP sur le LAN |
 | PBS (LXC 103) | DH2300 | 2049 (NFS v3) | Datastore `pve-replique` |
-| Hôtes gérés | VM 104 (Prometheus, Loki) | 9090, 3100 | Agents Alloy |
+| Hôtes gérés, DH2300 | VM 104 (Prometheus, Loki) | 9090, 3100 | Agents Alloy |
 | Hôtes gérés | VM 104 (Ntfy) | 443 | Alertes fail2ban |
 
 ## Droits par groupe Authentik
