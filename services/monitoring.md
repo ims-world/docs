@@ -93,7 +93,7 @@ Les tableaux sont dans le dossier Grafana `default`. « Accueil — IMS-WORLD »
 | Réseau — IMS-WORLD | Maison | Internet, Bbox, VPN, cartes réseau, trafic et erreurs Traefik |
 | CrowdSec — IMS-WORLD | Maison | Attaques, bannissements, pays, règles du pare-feu applicatif |
 | Services — IMS-WORLD | Maison | Sondes Uptime Kuma et certificats |
-| Conteneurs — IMS-WORLD | Maison | État et ressources des conteneurs Docker |
+| Conteneurs — IMS-WORLD | Maison | État et ressources des conteneurs Docker, VM 104 ou worker 105 au choix |
 | Disques — IMS-WORLD | Maison | Occupation des volumes, SMART, températures, activité |
 | Sauvegardes — IMS-WORLD | Maison | Dernière sauvegarde par machine, durées, échecs, occupation des datastores |
 | Journaux — IMS-WORLD | Maison | Sources en erreur, lecture des lignes, volume ; filtres par machine, source, niveau et texte |
@@ -105,32 +105,47 @@ Lecture des tableaux « Système » et « Journaux » :
 
 - Dans un conteneur LXC, la charge, la pression, les débits de disque et la durée de marche sont ceux du nœud Proxmox VE. « Système » ne les affiche pas pour un LXC : choisir son nœud.
 - Le niveau d'une ligne de journal est déduit de son texte par Loki : le nombre d'erreurs est un ordre de grandeur. Les lignes d'accès de Traefik n'y sont pas comptées, car une adresse contenant « error » suffisait à les classer en erreur.
+- Des repères verticaux situent les événements : sauvegardes Proxmox VE (violet) et démarrages de machines (rouge) sur Accueil, Système, Disques et Réseau ; démarrages de conteneurs (bleu) sur Système et Conteneurs, qui couvrent déploiements, mises à jour et redémarrages. Chaque type se masque en haut du tableau.
 - « Source contient » accepte une partie du nom d'un conteneur ou d'un service systemd (`forgejo`, `ssh`).
 
 ## Alertes
 
-Grafana évalue les règles chaque minute et envoie les alertes au topic Ntfy `ims-alerts` (point de contact webhook « Ntfy alerting », `POST https://ntfy.ims-world.fr/ims-alerts`, jeton dédié à Grafana). Ce point de contact est aussi la route par défaut.
+Grafana évalue les règles chaque minute et les envoie à [Ntfy](/services/ntfy) par un seul point de contact webhook, « Ntfy alerting », qui est aussi la route par défaut. Son modèle de message choisit le topic selon l'étiquette `severity` de la règle :
 
-| Règle | Déclenchement | Délai |
-| --- | --- | --- |
-| Host down | Aucune mesure d'un hôte depuis 180 s (sauf `lab-elo`) | 2 min |
-| CPU élevé | > 90 % (sauf `ims-pbs`) | 5 min |
-| RAM élevée | > 90 % | 5 min |
-| Disque plein | > 85 % | 10 min |
-| Disque critique | > 95 % | 5 min |
-| Disque SMART dégradé | État SMART en échec | 1 min |
-| Secteurs défectueux | Au moins 1 secteur réalloué, en attente ou illisible | 5 min |
-| Relevé SMART arrêté | Aucun relevé depuis 1 h | 5 min |
-| Sauvegarde de machine absente | Aucune sauvegarde réussie d'une machine en 26 h | 5 min |
-| Sauvegarde des fichiers du NAS absente | Aucune exécution réussie en 26 h | 5 min |
-| Certificat bientôt expiré | < 14 jours | 1 h |
-| Container crash-loop | Plus de 2 redémarrages en 15 min sur `ims-coolify` | 1 min |
+| Gravité | Étiquette | Topic | Priorité Ntfy |
+| --- | --- | --- | --- |
+| Critique | `severity=critical` | `CRITICAL` | 5 (résolution : 3) |
+| Ordinaire | Aucune | `ims-alerts` | 3 (résolution : 2) |
+
+Les erreurs d'évaluation de Grafana (`DatasourceError`, `DatasourceNoData`) vont toujours sur `ims-alerts`.
+
+| Règle | Déclenchement | Délai | Gravité |
+| --- | --- | --- | --- |
+| Host down | Aucune mesure d'un hôte depuis 180 s (sauf `lab-elo`) | 2 min | Critique |
+| CPU élevé | > 90 % (sauf `ims-pbs`) | 5 min | Ordinaire |
+| RAM élevée | > 90 % | 5 min | Ordinaire |
+| Disque bientôt plein | Plein dans moins de 14 jours au rythme des 7 derniers jours, à partir de 70 % d'occupation | 2 h | Ordinaire |
+| Disque plein | > 85 % | 10 min | Ordinaire |
+| Disque critique | > 95 % | 5 min | Critique |
+| Disque trop chaud | HDD > 50 °C, SSD SATA > 60 °C, SSD NVMe > 70 °C | 15 min | Ordinaire |
+| Disque SMART dégradé | État SMART en échec | 1 min | Critique |
+| Secteurs défectueux | Au moins 1 secteur réalloué, en attente ou illisible | 5 min | Critique |
+| Relevé SMART arrêté | Aucun relevé depuis 1 h | 5 min | Ordinaire |
+| Sauvegarde de machine absente | Aucune sauvegarde réussie d'une machine en 26 h | 5 min | Critique |
+| Sauvegarde des fichiers du NAS absente | Aucune exécution réussie en 26 h | 5 min | Critique |
+| Certificat bientôt expiré | < 14 jours | 1 h | Ordinaire |
+| Container crash-loop | Plus de 2 redémarrages en 15 min, sur `ims-coolify` et `ims-coolify-worker` | 1 min | Ordinaire |
+| Service systemd en échec | Au moins un échec dans l'heure, sur tout hôte suivi | 1 min | Ordinaire |
+| Échec d'ingestion Paperless | Au moins une erreur d'ingestion dans l'heure | Immédiat | Ordinaire |
 
 Particularités des requêtes :
 
 - **Host down** compare l'heure à la dernière mesure reçue sur 7 jours : `time() - max by (host) (max_over_time(node_time_seconds{host!="lab-elo"}[7d]))`. Sans cette fenêtre, un hôte muet disparaît de la requête et l'alerte passe à « Résolu ».
 - **Disque plein** et **Disque critique** ignorent les montages qui répètent un volume déjà suivi (`/mnt/disk1`, `/mnt/nas-storage`, `/mnt/pbs-ssd`, etc.). Les volumes du DH2300 sont suivis par son agent, pas par les montages NFS. Un nouveau montage de ce type s'ajoute à l'exclusion `mountpoint!~`.
 - **Sauvegarde de machine absente** lit dans Loki les lignes `Finished Backup of VM` de Proxmox VE. Une machine retirée du pool déclenche l'alerte pendant 7 jours.
+- **Disque bientôt plein** exige aussi une baisse sur les dernières 24 h, pour ne pas alerter après une grosse copie ponctuelle terminée.
+- **Service systemd en échec** lit dans Loki les lignes `Failed with result` de systemd. L'alerte se résout une heure après le dernier échec, même si le service reste arrêté.
+- **Échec d'ingestion Paperless** lit les lignes `[ERROR] [paperless.consumer]` du conteneur ; un document en double la déclenche aussi.
 - La synchronisation vers le DH2300 n'est pas couverte : le PBS ne journalise que ses échecs.
 
 Les autres alertes du homelab ne passent pas par Grafana : échecs de sauvegarde (Proxmox VE et PBS), bannissements fail2ban, mises à jour d'images (WUD), indisponibilités (Uptime Kuma). Toutes arrivent sur le même topic Ntfy.

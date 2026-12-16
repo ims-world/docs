@@ -16,7 +16,7 @@ Public, pour recevoir les alertes sur le téléphone hors du tailnet. Lecture et
     Interface web.
   </Card>
   <Card color="#16A34A" title="Application mobile" icon="mobile">
-    Serveur `https://ntfy.ims-world.fr`, topic `ims-alerts`, compte en lecture seule.
+    Serveur `https://ntfy.ims-world.fr`, topics `ims-alerts` et `CRITICAL`, compte en lecture seule.
   </Card>
 </CardGroup>
 
@@ -45,15 +45,18 @@ curl -H "Authorization: Bearer <jeton>" -d "Test" https://ntfy.ims-world.fr/ims-
 
 Ntfy est public par choix : les alertes doivent arriver sur le téléphone en toutes circonstances. La protection tient à deux réglages : `NTFY_ENABLE_SIGNUP=false` et `NTFY_AUTH_DEFAULT_ACCESS=deny-all` (compte ou jeton obligatoire pour lire comme pour publier).
 
-Tous les émetteurs publient sur le même topic, `ims-alerts` :
+Les émetteurs publient sur le topic `ims-alerts` :
 
-- Grafana : alertes de supervision ;
+- Grafana : alertes de supervision ordinaires ;
 - Uptime Kuma : indisponibilités ;
 - fail2ban : bannissements sur les hôtes ;
 - Proxmox VE et PBS : échecs de sauvegarde (utilisateur `proxmox`) ;
 - WUD : nouvelles versions d'images.
 
-Seule exception : [HomeFlix](/services/homeflix) (Radarr, Sonarr, Seerr) publie sur son propre topic, `homeflix` : imports, médias disponibles et alertes de santé de la médiathèque.
+Deux topics à part :
+
+- `CRITICAL` : alertes critiques de Grafana (hôte muet, disque en panne ou presque plein, sauvegarde absente), en priorité maximale ([liste](/services/monitoring#alertes)) ;
+- `homeflix` : [HomeFlix](/services/homeflix) (Radarr, Sonarr, Seerr), imports, médias disponibles et alertes de santé de la médiathèque.
 
 <Tip>
 Un utilisateur Ntfy par outil, en écriture seule, et un jeton par usage (exemple : utilisateur `proxmox`, jetons `pve` et `pbs`). Un jeton compromis ne permet ni de lire les alertes ni d'administrer le serveur, et se révoque sans toucher aux autres. Les comptes humains sont en lecture seule.
