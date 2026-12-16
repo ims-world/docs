@@ -4,6 +4,10 @@ description: "Journal des chantiers du homelab, du plus récent au plus ancien."
 last_reviewed: "2026-11-08"
 ---
 
+<Update label="16/12/2026" description="Pages d'erreur sans bruit dans les journaux">
+  - Configuration Nginx dédiée pour le conteneur des [pages d'erreur](/reseau/traefik-proxy#pages-derreur), montée par Coolify : 404 pour tout chemin autre que `404.html` et `5xx.html`, plus de lignes `[error]` quand une requête tombe sur la route de secours.
+</Update>
+
 <Update label="16/12/2026" description="Bark en test">
   - [Bark](/services/bark) v2.4.0 déployé sur la VM 104, restreint au tailnet (`bark.ims-world.fr`), pour remplacer progressivement [Ntfy](/services/ntfy) dans les notifications sur iPhone. Notifications reçues aussi hors du tailnet, la livraison passant par APNs.
 </Update>
