@@ -55,6 +55,7 @@ flowchart LR
 | [Stirling PDF](/services/stirling-pdf) | `pdf.ims-world.fr` | Publique | Forward-auth Authentik |
 | [Ntfy](/services/ntfy) | `ntfy.ims-world.fr` | Publique | Jeton ou compte ; inscription fermée, accès refusé par défaut |
 | [Headscale](/reseau/headscale-headplane) | `vpn.ims-world.fr` | Publique | Clé de machine ou OIDC Authentik |
+| [Bark](/services/bark) | `bark.ims-world.fr` | Tailnet | Aucune ; clé de l'appareil dans l'URL |
 | [Coolify](/infrastructure/vm-coolify) | `coolify.ims-world.fr` | Tailnet | Native |
 | [Headplane](/reseau/headscale-headplane) | `admin.vpn.ims-world.fr/admin` | Tailnet | OIDC Authentik |
 | [Grafana](/services/monitoring) | `monitoring.ims-world.fr` | Tailnet | OIDC Authentik |
