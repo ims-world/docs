@@ -4,9 +4,15 @@ description: "Journal des chantiers du homelab, du plus récent au plus ancien."
 last_reviewed: "2026-11-08"
 ---
 
+<Update label="16/12/2026" description="PhotoPrism sur le DH2300">
+  - Dossier partagé `rushs` créé sur le HDD 4 To du [DH2300](/infrastructure/ims-dh2300), exporté en NFS vers la VM 104 (`/mnt/dh2300-rushs`).
+  - Copie de `photoprism-data` (615 Go) et `insta360` (173 Go) depuis le NAS par rsync, puis bascule de [PhotoPrism](/services/photoprism) : application arrêtée, dernière passe sans écart, volumes du compose repointés. Anciennes copies supprimées du NAS le jour même (615 Go libérés sur le HDD, 173 Go sur le SSD).
+  - Premier essai : montage refusé (règle NFS absente) alors que la copie était lancée, qui écrivait sur le disque local de la VM 104 ; arrêtée et nettoyée à temps. La commande vérifie désormais le montage (`mountpoint`) avant de copier.
+</Update>
+
 <Update label="15/12/2026" description="Sauvegarde des fichiers du NAS">
   - Le [NAS](/infrastructure/ims-nas#sauvegarde-des-fichiers-des-applications) envoie chaque nuit à 01:00 `immich-data` (472 Go, hors miniatures et vidéos réencodées), `paperless` et `forgejo-data` au PBS, avec `proxmox-backup-client` et un jeton dédié `ims-nas@pbs!fichiers` ; copie répliquée sur le DH2300 à 05:00. Mise en place reprise dans le rôle `pbs_client` d'ims-ops, avec alerte Ntfy en cas d'échec.
-  - Médias (originaux PhotoPrism, Insta360, DJI) laissés sans sauvegarde, risque accepté ; à regrouper dans un dossier `medias` du DH2300.
+  - Médias (originaux PhotoPrism, Insta360, DJI) laissés sans sauvegarde, risque accepté ; à regrouper dans un dossier `rushs` du DH2300.
 </Update>
 
 <Update label="15/12/2026" description="NAS DH2300 et réplique PBS">

@@ -47,12 +47,12 @@ Chaque disque est un système de fichiers ext4 indépendant, transmis au contene
 
 | Disque | Référence | Monté sur | Exposé comme | Contenu |
 | --- | --- | --- | --- | --- |
-| HDD 3 To, ext4 | Seagate ST3000DM001 (`Z1F3N0NZ`) | `/mnt/disk1` (`mp0`) | `/mnt/storage` (bind-mount) | Médiathèque, PhotoPrism, documents |
+| HDD 3 To, ext4 | Seagate ST3000DM001 (`Z1F3N0NZ`) | `/mnt/disk1` (`mp0`) | `/mnt/storage` (bind-mount) | Médiathèque, documents |
 | SSD 4 To, ext4 | Samsung 870 EVO (`S758NX0W713130Z`) | `/mnt/ssd-hot-raw` (`mp1`) | `/mnt/storage-hot` (bind-mount) | Immich, Forgejo, Paperless-ngx, datastore PBS |
 
 ```text
-/mnt/storage       → /mnt/disk1        documents/  homeflix/  photoprism-data/
-/mnt/storage-hot   → /mnt/ssd-hot-raw  immich-data/  forgejo-data/  insta360/  paperless/  pbs-datastore/
+/mnt/storage       → /mnt/disk1        documents/  homeflix/
+/mnt/storage-hot   → /mnt/ssd-hot-raw  immich-data/  forgejo-data/  paperless/  pbs-datastore/
 ```
 
 Le découpage en deux niveaux est expliqué dans l'[ADR-003](/history/adr/adr-003-partitionnement-stockage-nfs). Côté VM 104, les partages sont montés sur `/mnt/nas-storage` et `/mnt/nas-hot`.

@@ -49,12 +49,13 @@ L'UUID Coolify et le chemin de chaque service figurent dans sa fiche.
 
 ## Stockage
 
-Les partages du NAS passent par le réseau interne `vmbr1`.
+Les partages du NAS passent par le réseau interne `vmbr1` ; le dossier `rushs` du [DH2300](/infrastructure/ims-dh2300) passe par le LAN.
 
 ```text
 # /etc/fstab
-10.10.10.1:/mnt/storage      /mnt/nas-storage  nfs  defaults,nofail,_netdev  0 0
-10.10.10.1:/mnt/storage-hot  /mnt/nas-hot      nfs  defaults,nofail,_netdev  0 0
+10.10.10.1:/mnt/storage        /mnt/nas-storage   nfs  defaults,nofail,_netdev         0 0
+10.10.10.1:/mnt/storage-hot    /mnt/nas-hot       nfs  defaults,nofail,_netdev         0 0
+192.168.1.53:/volume1/rushs    /mnt/dh2300-rushs  nfs  defaults,nofail,_netdev,vers=3  0 0
 ```
 
 Les bases de données (PostgreSQL, MariaDB) restent sur le disque local de la VM, dans des volumes Docker nommés ; seuls les fichiers volumineux sont sur le NAS.
