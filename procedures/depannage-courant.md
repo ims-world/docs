@@ -61,7 +61,7 @@ Devant un symptôme inconnu, chercher ici avant de diagnostiquer de zéro. Chaqu
 | Taille d'un dossier aberrante | `du` lancé séparément sur des dossiers qui partagent des liens physiques | Mesurer en une seule commande, ou `df -h` |
 | `mount: Permission denied` (« access denied by server ») dans un LXC | Un LXC non privilégié ne peut pas monter de NFS, malgré `mount=nfs` | Conteneur privilégié |
 | `smartd` ou `hd-idle` sans effet dans un LXC | Le conteneur voit le système de fichiers, pas le périphérique bloc | Les faire tourner sur le nœud ; vérifier avec `hdparm -C` |
-| Disque absent du tableau « Gestion des disques » | Disque en veille : `smartmon.sh` ne le réveille pas | Normal ; il réapparaît à son réveil |
+| Disque absent du tableau « Disques — IMS-WORLD » | Disque en veille depuis plus de 24 h : `smartmon.sh` ne le réveille pas | Normal ; il réapparaît à son réveil |
 
 <Info>
 Les `Stale file handle` répétés d'août à octobre 2026 venaient de MergerFS exporté en NFS. Le passage aux bind-mounts ext4, le 23/10/2026, a supprimé la cause ([incident](/history/incidents/2026-10-23-estale-nfs-mergerfs-backups-et-homeflix)). Depuis, un redémarrage isolé du NAS ne provoque plus d'erreur côté clients : les contournements de l'époque (redémarrage du PBS après chaque redémarrage du NAS, sauvegarde du NAS désactivée) ne sont plus nécessaires.

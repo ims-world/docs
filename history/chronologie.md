@@ -4,6 +4,13 @@ description: "Journal des chantiers du homelab, du plus récent au plus ancien."
 last_reviewed: "2026-11-08"
 ---
 
+<Update label="16/12/2026" description="Tableaux de bord et alertes Grafana">
+  - Sept nouveaux tableaux dans [Grafana](/services/monitoring#tableaux-de-bord) : Accueil (page d'accueil), Réseau, CrowdSec, Services, Conteneurs, Disques et Sauvegardes. Anciens tableaux conservés dans un dossier à part.
+  - Six nouvelles [alertes](/services/monitoring#alertes) : disque à 95 %, sauvegarde de machine absente, sauvegarde des fichiers du NAS absente, secteurs défectueux, relevé SMART arrêté, certificat proche de l'expiration.
+  - « Host down » corrigée : l'alerte passait à « Résolu » alors que l'hôte restait muet. « Disque plein » ne compte plus un même volume plusieurs fois, « CPU élevé » ignore le PBS.
+  - Route par défaut des alertes dirigée vers Ntfy, au lieu d'une adresse électronique d'exemple.
+</Update>
+
 <Update label="16/12/2026" description="PhotoPrism sur le DH2300">
   - Dossier partagé `rushs` créé sur le HDD 4 To du [DH2300](/infrastructure/ims-dh2300), exporté en NFS vers la VM 104 (`/mnt/dh2300-rushs`).
   - Copie de `photoprism-data` (615 Go) et `insta360` (173 Go) depuis le NAS par rsync, puis bascule de [PhotoPrism](/services/photoprism) : application arrêtée, dernière passe sans écart, volumes du compose repointés. Anciennes copies supprimées du NAS le jour même (615 Go libérés sur le HDD, 173 Go sur le SSD).

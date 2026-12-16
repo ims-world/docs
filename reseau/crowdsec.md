@@ -38,7 +38,7 @@ cscli bouncers list
 | Image | `crowdsecurity/crowdsec:v1.8.2`, `ghcr.io/theduffman85/crowdsec-web-ui:2026.11.12` ; plugin Traefik `crowdsec-bouncer-traefik-plugin` v1.6.0 |
 | Données | `config/` (`/etc/crowdsec`), `data/` (base SQLite des alertes et décisions), `webui-data/` |
 | Sauvegarde | Avec la VM 104 |
-| Supervision | Métriques (port 6060) dans Prometheus, tableau Grafana 19010 |
+| Supervision | Métriques (port 6060) dans Prometheus, tableau Grafana « CrowdSec — IMS-WORLD » |
 | Mise en service | 22/08/2026 |
 
 ## Fonctionnement

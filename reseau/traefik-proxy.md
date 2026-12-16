@@ -20,7 +20,7 @@ import { ips } from "/snippets/variables.mdx";
 | Image | `traefik:v3.7.16` |
 | Données | `acme.json` (certificats), fichiers dynamiques `/data/coolify/proxy/dynamic/` |
 | Sauvegarde | Avec la VM 104 |
-| Supervision | Métriques Traefik dans Grafana (tableau « Traefik — Reverse Proxy ») |
+| Supervision | Métriques Traefik dans Grafana (tableau « Réseau — IMS-WORLD ») |
 | Mise en service | Août 2026 |
 
 ## Fonctionnement

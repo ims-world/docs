@@ -88,7 +88,7 @@ Prometheus lit `/metrics` avec une authentification basique ; la clé est dans `
     - targets: ['uptime-kuma-il53bmpdybmss5q14sfy0umm:3001']
 ```
 
-Mesures exportées : `monitor_status`, `monitor_response_time_seconds`, `monitor_uptime_ratio`, `monitor_cert_days_remaining`, `monitor_cert_is_valid`. Elles alimentent les tableaux « Uptime Kuma - Overview » et « Vue d'ensemble » de [Grafana](/services/monitoring).
+Mesures exportées : `monitor_status`, `monitor_response_time_seconds`, `monitor_uptime_ratio`, `monitor_cert_days_remaining`, `monitor_cert_is_valid`. Elles alimentent les tableaux « Accueil », « Services » et « Réseau » de [Grafana](/services/monitoring).
 
 ## Données et sauvegarde
 

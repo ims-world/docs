@@ -11,7 +11,7 @@ last_reviewed: "2026-11-08"
 - Les invités sont sauvegardés au niveau de l'hyperviseur par le [PBS](/infrastructure/ims-pbs) : système, configuration et volumes Docker compris. Aucune application ne gère sa propre sauvegarde.
 - Un pool Proxmox, `backup`, désigne les machines sauvegardées. Un seul job, sans restriction de nœud, sauvegarde tout le pool. Ajouter une machine revient à l'ajouter au pool ([ADR-014](/history/adr/adr-014-sauvegarde-par-pool-unique)).
 - Le NAS et le PBS ne sont pas dans le pool : le datastore est sur le NAS et géré par le PBS, ils ne peuvent pas se sauvegarder eux-mêmes.
-- Les échecs sont notifiés sur Ntfy, par Proxmox VE et par le PBS.
+- Les échecs sont notifiés sur Ntfy, par Proxmox VE et par le PBS. Une sauvegarde qui n'a pas lieu est signalée par [Grafana](/services/monitoring#alertes).
 
 ## Couverture
 

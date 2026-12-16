@@ -125,7 +125,7 @@ journalctl -fu sauvegarde-fichiers
 ```
 
 <Note>
-Ni le PBS ni Proxmox VE ne signalent un échec du client : l'alerte Ntfy vient du script lui-même. Une sauvegarde qui ne démarre pas du tout (timer arrêté) ne déclenche rien : l'âge de la dernière sauvegarde `host/ims-nas` reste visible dans l'interface du PBS.
+Ni le PBS ni Proxmox VE ne signalent un échec du client : l'alerte Ntfy vient du script lui-même. Une sauvegarde qui ne démarre pas du tout (timer arrêté) est signalée par [Grafana](/services/monitoring#alertes) après 26 h sans exécution réussie.
 </Note>
 
 Le paquet `proxmox-backup-client` et `apt` (par `apt-key`) ne fonctionnent pas dans un shell `pct enter 100` : administrer le NAS en SSH, comme le PBS.

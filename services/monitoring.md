@@ -4,7 +4,7 @@ description: "Métriques, journaux et alertes du homelab : agents Alloy sur chaq
 icon: "chart-line"
 iconType: "duotone"
 last_reviewed: "2026-11-08"
-app_version: "v13.3.1"
+app_version: "v13.4.0"
 ---
 
 ## Accès
@@ -32,7 +32,7 @@ sudo systemctl status alloy
 | Accès | Tailnet ; OIDC Authentik |
 | Hôte | VM 104 |
 | Coolify | UUID `rrw19kmye6gng961igtzqpgw`, chemin `/data/coolify/services/rrw19kmye6gng961igtzqpgw/` |
-| Image | Grafana `13.3.1`, Loki `3.7.10`, Prometheus `v3.16.0` ; agents Alloy `1.18.1` |
+| Image | Grafana `13.4.0`, Loki `3.7.11`, Prometheus `v3.17.0` ; agents Alloy `1.18.1` |
 | Données | Base Prometheus (rétention 1 an), Loki (30 jours), sur le disque local de la VM 104 |
 | Sauvegarde | Avec la VM 104 |
 | Supervision | Sonde Uptime Kuma sur Grafana |
@@ -85,32 +85,47 @@ Le script utilise `smartctl -n standby` : un disque en veille n'est pas réveill
 
 ## Tableaux de bord
 
+Les tableaux sont dans le dossier Grafana `default`. « Accueil — IMS-WORLD » est la page d'accueil de Grafana ; une barre de liens commune relie les tableaux maison entre eux.
+
 | Tableau | Source | Contenu |
 | --- | --- | --- |
-| Vue d'ensemble — IMS-WORLD | Maison | État des services, stockage, SMART, certificats à moins de 30 jours, ressources par hôte |
-| Gestion des disques | Maison | Capacité, répartition HDD et SSD, tendance sur 90 jours, entrées-sorties, SMART, températures |
-| Traefik — Reverse Proxy | Maison | Requêtes, erreurs 4xx et 5xx, connexions, services les plus demandés, latences |
-| Uptime Kuma - Overview | Maison | Disponibilité, temps de réponse, certificats, objectifs sur 24 h, 7 et 30 jours |
-| Node Exporter Full | Grafana 1860, adapté | Système par hôte (variables `job=integrations/unix`, `host`) |
-| Docker monitoring | Grafana 15798, adapté | Ressources par conteneur |
+| Accueil — IMS-WORLD | Maison | État général, nœuds physiques puis VM et conteneurs LXC |
+| Réseau — IMS-WORLD | Maison | Internet, Bbox, VPN, cartes réseau, trafic et erreurs Traefik |
+| CrowdSec — IMS-WORLD | Maison | Attaques, bannissements, pays, règles du pare-feu applicatif |
+| Services — IMS-WORLD | Maison | Sondes Uptime Kuma et certificats |
+| Conteneurs — IMS-WORLD | Maison | État et ressources des conteneurs Docker |
+| Disques — IMS-WORLD | Maison | Occupation des volumes, SMART, températures, activité |
+| Sauvegardes — IMS-WORLD | Maison | Dernière sauvegarde par machine, durées, échecs, occupation des datastores |
 | Logs — Vue d'ensemble | Maison | Journaux filtrables par `$host`, `$job`, `$container`, `$level` |
+| Node Exporter Full | Grafana 1860, adapté | Système par hôte (variables `job=integrations/unix`, `host`) |
 
-<Frame caption="Vue d'ensemble — IMS-WORLD">
-  ![Tableau de bord Vue d'ensemble](/assets/grafana-dashboard-overview.png)
-</Frame>
+Les tableaux remplacés le 16/12/2026 sont conservés dans le dossier « Backup — anciens tableaux ».
 
 ## Alertes
 
-Grafana évalue les règles et envoie les alertes au topic Ntfy `ims-alerts` (point de contact webhook, `POST https://ntfy.ims-world.fr/ims-alerts`, jeton dédié à Grafana).
+Grafana évalue les règles chaque minute et envoie les alertes au topic Ntfy `ims-alerts` (point de contact webhook « Ntfy alerting », `POST https://ntfy.ims-world.fr/ims-alerts`, jeton dédié à Grafana). Ce point de contact est aussi la route par défaut.
 
-| Règle | Requête | Seuil | Délai |
-| --- | --- | --- | --- |
-| Disque SMART dégradé | `smartmon_device_smart_healthy == 0` | — | Immédiat |
-| CPU élevé | `100 - (avg by (host) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100)` | > 90 % | 5 min |
-| RAM élevée | `(1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100` | > 90 % | 5 min |
-| Disque plein | `(1 - node_filesystem_avail_bytes{fstype!~"tmpfs\|overlay"} / node_filesystem_size_bytes) * 100` | > 85 % | 10 min |
-| Hôte muet | `time() - timestamp(node_load1)` | > 120 s | 1 min |
-| Conteneur en boucle de redémarrage | `changes(container_start_time_seconds{image!="", host="ims-coolify"}[15m])` | > 2 | Immédiat |
+| Règle | Déclenchement | Délai |
+| --- | --- | --- |
+| Host down | Aucune mesure d'un hôte depuis 180 s (sauf `lab-elo`) | 2 min |
+| CPU élevé | > 90 % (sauf `ims-pbs`) | 5 min |
+| RAM élevée | > 90 % | 5 min |
+| Disque plein | > 85 % | 10 min |
+| Disque critique | > 95 % | 5 min |
+| Disque SMART dégradé | État SMART en échec | 1 min |
+| Secteurs défectueux | Au moins 1 secteur réalloué, en attente ou illisible | 5 min |
+| Relevé SMART arrêté | Aucun relevé depuis 1 h | 5 min |
+| Sauvegarde de machine absente | Aucune sauvegarde réussie d'une machine en 26 h | 5 min |
+| Sauvegarde des fichiers du NAS absente | Aucune exécution réussie en 26 h | 5 min |
+| Certificat bientôt expiré | < 14 jours | 1 h |
+| Container crash-loop | Plus de 2 redémarrages en 15 min sur `ims-coolify` | 1 min |
+
+Particularités des requêtes :
+
+- **Host down** compare l'heure à la dernière mesure reçue sur 7 jours : `time() - max by (host) (max_over_time(node_time_seconds{host!="lab-elo"}[7d]))`. Sans cette fenêtre, un hôte muet disparaît de la requête et l'alerte passe à « Résolu ».
+- **Disque plein** et **Disque critique** ignorent les montages qui répètent un volume déjà suivi (`/mnt/disk1`, `/mnt/nas-storage`, `/mnt/pbs-ssd`, etc.). Un nouveau montage de ce type s'ajoute à l'exclusion `mountpoint!~`.
+- **Sauvegarde de machine absente** lit dans Loki les lignes `Finished Backup of VM` de Proxmox VE. Une machine retirée du pool déclenche l'alerte pendant 7 jours.
+- La synchronisation vers le DH2300 n'est pas couverte : le PBS ne journalise que ses échecs.
 
 Les autres alertes du homelab ne passent pas par Grafana : échecs de sauvegarde (Proxmox VE et PBS), bannissements fail2ban, mises à jour d'images (WUD), indisponibilités (Uptime Kuma). Toutes arrivent sur le même topic Ntfy.
 
