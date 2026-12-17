@@ -100,7 +100,7 @@ Ce qui distingue cette VM des autres hôtes du parc.
   sudo setfacl -R -d -m u:cmolotkoff:rwX /data/coolify/services /data/coolify/proxy
   ```
 
-  Le propriétaire n'est pas modifié : Coolify vérifie ses propres permissions (utilisateur `9999`).
+  Le propriétaire n'est pas modifié : Coolify vérifie ses propres permissions (utilisateur `9999`). Un **Deploy** peut remettre `/data/coolify` en `700`, ce qui annule l'accès (constaté le 17/12/2026) : relancer la première commande.
 - `cmolotkoff` est dans le groupe `docker`, ce qui équivaut à un accès root.
 - Tailscale sans le DNS du tailnet, comme le reste du parc (corrigé le 10/11/2026, [incident](/history/incidents/2026-11-10-dns-worker-105)) : les conteneurs résolvent les domaines publics par le DNS du LAN.
 - Métriques et analyses intégrées de Coolify (Sentinel) désactivées (le conteneur `coolify-sentinel` reste démarré, mais Coolify ne collecte plus ses métriques) : la supervision passe par [Grafana](/services/monitoring). Sentinel réécrivait sa base en continu.

@@ -4,6 +4,12 @@ description: "Journal des chantiers du homelab, du plus récent au plus ancien."
 last_reviewed: "2026-11-08"
 ---
 
+<Update label="17/12/2026" description="Exporters qBittorrent et Jellyfin">
+  - Deux [exporters](/services/monitoring#exporters-homeflix) ajoutés à [HomeFlix](/services/homeflix) et lus par Prometheus : torrents, ratio et débits de qBittorrent, lectures et transcodages de Jellyfin.
+  - Clés des trackers privés et adresses IP des utilisateurs écartées des métriques.
+  - Tableau « HomeFlix » complété : lectures en direct, temps de lecture, raisons des transcodages, état et partage des torrents. Débit de Jellyfin corrigé, il était compté deux fois.
+</Update>
+
 <Update label="16/12/2026" description="Tableau Grafana HomeFlix">
   - Nouveau [tableau](/services/monitoring#tableaux-de-bord) pour [HomeFlix](/services/homeflix) : débits et volumes du VPN, port redirigé, lectures Jellyfin, acquisition et conteneurs.
   - Construit sur les métriques et journaux déjà collectés, sans exporter supplémentaire.

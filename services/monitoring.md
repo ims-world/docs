@@ -48,12 +48,13 @@ flowchart LR
   agents -->|journaux| loki[Loki<br/>3100]
   prom -->|lecture| kuma[Uptime Kuma<br/>/metrics]
   prom -->|lecture| traefik[Traefik<br/>:8080]
+  prom -->|lecture| homeflix[Exporters HomeFlix<br/>qBittorrent, Jellyfin]
   prom --> grafana[Grafana]
   loki --> grafana
   grafana -->|alertes| ntfy[Ntfy]
   grafana -->|alertes| bark[Bark]
   class agents hote
-  class prom,loki,grafana,kuma,traefik,ntfy,bark service
+  class prom,loki,grafana,kuma,traefik,homeflix,ntfy,bark service
   classDef hote fill:#e6eef6,stroke:#2f5d8a,color:#1b2129
   classDef service fill:#e8f3eb,stroke:#2e6b3f,color:#1b2129
 ```
@@ -67,6 +68,9 @@ flowchart LR
   </Card>
   <Card color="#16A34A" title="Traefik" icon="route">
     Lu par Prometheus sur `coolify-proxy:8080`.
+  </Card>
+  <Card color="#16A34A" title="Exporters HomeFlix" icon="film">
+    qBittorrent et Jellyfin, lus par Prometheus ([détail](#exporters-homeflix)).
   </Card>
   <Card color="#8B5CF6" title="SMART des disques" icon="hard-drive">
     Fichier texte lu par Alloy, écrit par `smartmon.sh` toutes les 5 minutes sur les deux nœuds et le DH2300.
@@ -84,6 +88,21 @@ Les collecteurs propres à certains hôtes (Docker, Traefik, SMART, `hwmon` dés
 
 Sur le DH2300, une minuterie systemd remplace cette tâche cron. Le script utilise `smartctl -n standby` : un disque en veille n'est pas réveillé (`smartmon_device_active = 0`), ce qui respecte la mise en veille du HDD après 30 minutes.
 
+### Exporters HomeFlix
+
+Deux conteneurs traduisent les API de qBittorrent et de Jellyfin en métriques. Chacun est dans la ressource Coolify de l'application qu'il mesure ([HomeFlix](/services/homeflix)), sans port publié, domaine ni routeur Traefik.
+
+| Job Prometheus | Cible | Intervalle | Clé d'API (variable Coolify) | Mesures |
+| --- | --- | --- | --- | --- |
+| `qbittorrent` | `qbittorrent-exporter-hnvmipjmlpu1cn8zqxmccskr:8090` | 60 s | `QBITTORRENT_API_KEY` | `qbittorrent_*` : débits, volumes, ratio, état des torrents, détail par torrent |
+| `jellyfin` | `jellyfin-exporter-vbz6zfdlioijpbuegfpjsr69:9594` | 30 s | `JELLYFIN_TOKEN` | `jellyfin_*` : lectures en cours, transcodage, sessions, taille de la médiathèque |
+
+- **Trackers** : `ENABLE_TRACKER=false` doit rester en place. L'étiquette `url` de ces métriques contient les clés personnelles (passkeys) des trackers privés.
+- **Adresses IP** : les étiquettes `ip_address` et `last_access` de Jellyfin sont retirées avant stockage (`labeldrop`).
+- **Vie privée** : noms d'utilisateurs et titres regardés sont conservés un an, comme toutes les métriques.
+- **Détail par torrent** : la seule étiquette est le nom. Les copies de cross-seed portent le même nom : l'exporter en remonte une seule, pas toujours la même, et la valeur varie d'un relevé à l'autre. Prendre un maximum sur 30 minutes (`max_over_time`) ; les totaux `qbittorrent_global_*` restent justes.
+- **Images par seconde** : `jellyfin_transcoding_session_framerate` valait 0 pendant un transcodage réel ; ne pas s'y fier.
+
 ## Tableaux de bord
 
 Les tableaux sont dans le dossier Grafana `default`. « Accueil — IMS-WORLD » est la page d'accueil de Grafana ; une barre de liens commune relie les tableaux maison entre eux.
@@ -95,7 +114,7 @@ Les tableaux sont dans le dossier Grafana `default`. « Accueil — IMS-WORLD »
 | CrowdSec — IMS-WORLD | Maison | Attaques, bannissements, pays, règles du pare-feu applicatif |
 | Services — IMS-WORLD | Maison | Sondes Uptime Kuma et certificats |
 | Conteneurs — IMS-WORLD | Maison | État et ressources des conteneurs Docker, VM 104 ou worker 105 au choix |
-| HomeFlix — IMS-WORLD | Maison | Débits et volumes du VPN, port redirigé, lectures Jellyfin, acquisition, conteneurs |
+| HomeFlix — IMS-WORLD | Maison | Lectures en direct et transcodages, torrents, ratio, débits du VPN, acquisition, conteneurs |
 | Disques — IMS-WORLD | Maison | Occupation des volumes, SMART, températures, activité |
 | Sauvegardes — IMS-WORLD | Maison | Dernière sauvegarde par machine, durées, échecs, occupation des datastores |
 | Journaux — IMS-WORLD | Maison | Sources en erreur, lecture des lignes, volume ; filtres par machine, source, niveau et texte |
@@ -108,7 +127,7 @@ Lecture des tableaux « Système » et « Journaux » :
 - Dans un conteneur LXC, la charge, la pression, les débits de disque et la durée de marche sont ceux du nœud Proxmox VE. « Système » ne les affiche pas pour un LXC : choisir son nœud.
 - Le niveau d'une ligne de journal est déduit de son texte par Loki : le nombre d'erreurs est un ordre de grandeur. Les lignes d'accès de Traefik n'y sont pas comptées, car une adresse contenant « error » suffisait à les classer en erreur.
 - Des repères verticaux situent les événements : sauvegardes Proxmox VE (violet) et démarrages de machines (rouge) sur Accueil, Système, Disques et Réseau ; démarrages de conteneurs (bleu) sur Système et Conteneurs, qui couvrent déploiements, mises à jour et redémarrages. Chaque type se masque en haut du tableau.
-- « HomeFlix » mesure qBittorrent par le tunnel de Gluetun, et Jellyfin par Traefik et ses journaux. Aucun exporter n'est installé : torrents, ratio des trackers et lectures en cours n'y figurent pas.
+- « HomeFlix » tire torrents, ratio, lectures et transcodages des [exporters](#exporters-homeflix), mesurés depuis le 17/12/2026. Les débits viennent du tunnel de Gluetun et de Traefik, l'historique des lectures des journaux de Jellyfin.
 - « Source contient » accepte une partie du nom d'un conteneur ou d'un service systemd (`forgejo`, `ssh`).
 
 ## Alertes
@@ -168,6 +187,12 @@ Prometheus et Loki sont sur le disque local de la VM 104 et sauvegardés avec el
 ## Exploitation
 
 - Ajouter un hôte : le déclarer dans l'inventaire ims-ops, puis `just setup <hôte> alloy`.
+- Modifier les sources lues par Prometheus : elles sont dans `config/prometheus.yml`, sur la VM 104, hors d'ims-ops et de l'interface Coolify. Copier le fichier avant modification, puis le valider et le recharger sans redémarrage :
+
+  ```bash
+  docker exec prometheus-rrw19kmye6gng961igtzqpgw promtool check config /etc/prometheus/prometheus.yml
+  docker kill -s HUP prometheus-rrw19kmye6gng961igtzqpgw
+  ```
 - Mettre à jour : les trois services sont dans le même compose, changer les trois tags puis redéployer une seule fois. Avant une nouvelle version de Loki, valider sa configuration avec la nouvelle image :
 
   ```bash
@@ -195,6 +220,11 @@ Chaque piège donne le symptôme observé, sa cause et la correction.
     **Cause** : Coolify ajoute des empreintes et suffixes (`https-N-<hash>`, `@docker`).
 
     **Solution** : les tableaux nettoient les libellés avec `label_replace`.
+  </Accordion>
+  <Accordion title="Débits ou requêtes Traefik comptés deux fois">
+    **Cause** : Traefik est lu à la fois par l'agent Alloy de la VM 104 et par Prometheus ; les deux séries portent `job="traefik"`.
+
+    **Solution** : ne garder qu'une source dans la requête, par exemple `instance="coolify-proxy:8080"`.
   </Accordion>
   <Accordion title="Erreurs hwmon dans les journaux d'un conteneur LXC">
     **Cause** : capteurs inaccessibles en LXC.
