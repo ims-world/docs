@@ -51,8 +51,9 @@ flowchart LR
   prom --> grafana[Grafana]
   loki --> grafana
   grafana -->|alertes| ntfy[Ntfy]
+  grafana -->|alertes| bark[Bark]
   class agents hote
-  class prom,loki,grafana,kuma,traefik,ntfy service
+  class prom,loki,grafana,kuma,traefik,ntfy,bark service
   classDef hote fill:#e6eef6,stroke:#2f5d8a,color:#1b2129
   classDef service fill:#e8f3eb,stroke:#2e6b3f,color:#1b2129
 ```
@@ -94,6 +95,7 @@ Les tableaux sont dans le dossier Grafana `default`. « Accueil — IMS-WORLD »
 | CrowdSec — IMS-WORLD | Maison | Attaques, bannissements, pays, règles du pare-feu applicatif |
 | Services — IMS-WORLD | Maison | Sondes Uptime Kuma et certificats |
 | Conteneurs — IMS-WORLD | Maison | État et ressources des conteneurs Docker, VM 104 ou worker 105 au choix |
+| HomeFlix — IMS-WORLD | Maison | Débits et volumes du VPN, port redirigé, lectures Jellyfin, acquisition, conteneurs |
 | Disques — IMS-WORLD | Maison | Occupation des volumes, SMART, températures, activité |
 | Sauvegardes — IMS-WORLD | Maison | Dernière sauvegarde par machine, durées, échecs, occupation des datastores |
 | Journaux — IMS-WORLD | Maison | Sources en erreur, lecture des lignes, volume ; filtres par machine, source, niveau et texte |
@@ -106,16 +108,17 @@ Lecture des tableaux « Système » et « Journaux » :
 - Dans un conteneur LXC, la charge, la pression, les débits de disque et la durée de marche sont ceux du nœud Proxmox VE. « Système » ne les affiche pas pour un LXC : choisir son nœud.
 - Le niveau d'une ligne de journal est déduit de son texte par Loki : le nombre d'erreurs est un ordre de grandeur. Les lignes d'accès de Traefik n'y sont pas comptées, car une adresse contenant « error » suffisait à les classer en erreur.
 - Des repères verticaux situent les événements : sauvegardes Proxmox VE (violet) et démarrages de machines (rouge) sur Accueil, Système, Disques et Réseau ; démarrages de conteneurs (bleu) sur Système et Conteneurs, qui couvrent déploiements, mises à jour et redémarrages. Chaque type se masque en haut du tableau.
+- « HomeFlix » mesure qBittorrent par le tunnel de Gluetun, et Jellyfin par Traefik et ses journaux. Aucun exporter n'est installé : torrents, ratio des trackers et lectures en cours n'y figurent pas.
 - « Source contient » accepte une partie du nom d'un conteneur ou d'un service systemd (`forgejo`, `ssh`).
 
 ## Alertes
 
-Grafana évalue les règles chaque minute et les envoie à [Ntfy](/services/ntfy) par un seul point de contact webhook, « Ntfy alerting », qui est aussi la route par défaut. Son modèle de message choisit le topic selon l'étiquette `severity` de la règle :
+Grafana évalue les règles chaque minute et les envoie à la fois à [Ntfy](/services/ntfy) et à [Bark](/services/bark). Le point de contact « Ntfy alerting », route par défaut, contient un webhook pour chacun. Le modèle de message de chaque webhook choisit la destination selon l'étiquette `severity` de la règle :
 
-| Gravité | Étiquette | Topic | Priorité Ntfy |
-| --- | --- | --- | --- |
-| Critique | `severity=critical` | `CRITICAL` | 5 (résolution : 3) |
-| Ordinaire | Aucune | `ims-alerts` | 3 (résolution : 2) |
+| Gravité | Étiquette | Topic Ntfy et groupe Bark | Priorité Ntfy | Niveau Bark |
+| --- | --- | --- | --- | --- |
+| Critique | `severity=critical` | `CRITICAL` | 5 (résolution : 3) | `critical` (résolution : `active`) |
+| Ordinaire | Aucune | `ims-alerts` | 3 (résolution : 2) | `active` (résolution : `passive`) |
 
 Les erreurs d'évaluation de Grafana (`DatasourceError`, `DatasourceNoData`) vont toujours sur `ims-alerts`.
 
@@ -148,7 +151,7 @@ Particularités des requêtes :
 - **Échec d'ingestion Paperless** lit les lignes `[ERROR] [paperless.consumer]` du conteneur ; un document en double la déclenche aussi.
 - La synchronisation vers le DH2300 n'est pas couverte : le PBS ne journalise que ses échecs.
 
-Les autres alertes du homelab ne passent pas par Grafana : échecs de sauvegarde (Proxmox VE et PBS), bannissements fail2ban, mises à jour d'images (WUD), indisponibilités (Uptime Kuma). Toutes arrivent sur le même topic Ntfy.
+Les autres alertes du homelab ne passent pas par Grafana : échecs de sauvegarde (Proxmox VE et PBS), bannissements fail2ban, mises à jour d'images (WUD), indisponibilités (Uptime Kuma). Toutes arrivent sur le topic Ntfy `ims-alerts`, pas sur Bark.
 
 <Note>
 Ces alertes dépendent toutes de la VM 104. Une coupure de courant ou d'accès Internet est signalée par un service externe : les nœuds et la VM 104 envoient un battement de cœur à Healthchecks.io, qui alerte par courriel si le signal cesse ([ADR-015](/history/adr/adr-015-alerte-externe-battement-de-coeur)).
@@ -205,4 +208,5 @@ Chaque piège donne le symptôme observé, sa cause et la correction.
 <CardGroup cols={2}>
   <Card color="#16A34A" title="Dozzle" icon="list" href="/services/dozzle">[ADR-001](/history/adr/adr-001-stack-monitoring-lgtm).</Card>
   <Card color="#16A34A" title="Ntfy" icon="bell" href="/services/ntfy">Réception des alertes.</Card>
+  <Card color="#16A34A" title="Bark" icon="mobile" href="/services/bark">Réception des alertes sur iPhone.</Card>
 </CardGroup>

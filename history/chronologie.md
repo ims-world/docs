@@ -4,6 +4,16 @@ description: "Journal des chantiers du homelab, du plus récent au plus ancien."
 last_reviewed: "2026-11-08"
 ---
 
+<Update label="16/12/2026" description="Tableau Grafana HomeFlix">
+  - Nouveau [tableau](/services/monitoring#tableaux-de-bord) pour [HomeFlix](/services/homeflix) : débits et volumes du VPN, port redirigé, lectures Jellyfin, acquisition et conteneurs.
+  - Construit sur les métriques et journaux déjà collectés, sans exporter supplémentaire.
+</Update>
+
+<Update label="16/12/2026" description="Alertes Grafana sur Bark">
+  - [Bark](/services/bark) reçoit les alertes Grafana en plus de Ntfy, par un second webhook dans le même point de contact.
+  - Les [alertes critiques](/services/monitoring#alertes) y utilisent le niveau `critical`, qui sonne même en mode silencieux.
+</Update>
+
 <Update label="16/12/2026" description="Alertes Grafana en deux niveaux">
   - [Alertes](/services/monitoring#alertes) critiques envoyées sur un topic Ntfy à part, `CRITICAL`, en priorité maximale ; les autres restent sur `ims-alerts`, en priorité normale.
   - Quatre nouvelles règles : disque bientôt plein, disque trop chaud, service systemd en échec, échec d'ingestion Paperless-ngx.
