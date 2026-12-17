@@ -147,7 +147,7 @@ Particularités des requêtes :
 - **Disque plein** et **Disque critique** ignorent les montages qui répètent un volume déjà suivi (`/mnt/disk1`, `/mnt/nas-storage`, `/mnt/pbs-ssd`, etc.). Les volumes du DH2300 sont suivis par son agent, pas par les montages NFS. Un nouveau montage de ce type s'ajoute à l'exclusion `mountpoint!~`.
 - **Sauvegarde de machine absente** lit dans Loki les lignes `Finished Backup of VM` de Proxmox VE. Une machine retirée du pool déclenche l'alerte pendant 7 jours.
 - **Disque bientôt plein** exige aussi une baisse sur les dernières 24 h, pour ne pas alerter après une grosse copie ponctuelle terminée.
-- **Service systemd en échec** lit dans Loki les lignes `Failed with result` de systemd. L'alerte se résout une heure après le dernier échec, même si le service reste arrêté.
+- **Service systemd en échec** lit dans Loki les lignes `Failed with result` de systemd. L'alerte se résout une heure après le dernier échec, même si le service reste arrêté. Sur le DH2300, `apt-daily` et `apt-daily-upgrade` sont ignorés : UGOS n'a pas de dossier `/var/lib/apt`, ces tâches Debian y échouent à chaque passage.
 - **Échec d'ingestion Paperless** lit les lignes `[ERROR] [paperless.consumer]` du conteneur ; un document en double la déclenche aussi.
 - La synchronisation vers le DH2300 n'est pas couverte : le PBS ne journalise que ses échecs.
 
