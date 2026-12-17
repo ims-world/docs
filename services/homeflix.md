@@ -57,7 +57,7 @@ sudo docker logs -f --tail=100 cross-seed-hnvmipjmlpu1cn8zqxmccskr
 | Image | Jellyfin `10.11.11`, Seerr `v3.5.2`, Radarr `7.0.3.10918-ls328`, Sonarr `4.0.20.3014-ls325`, Prowlarr `3.0.2.5780-ls169`, Bazarr `v1.6.2-ls366`, qBittorrent `5.3.0_v2.0.15-ls482`, Gluetun `v3.41.3`, Recyclarr `8.8.1`, cross-seed `6.13.9` |
 | Données | Configurations et bases SQLite sur la VM 104 ; médias sur le NAS (`/mnt/nas-storage/homeflix`) |
 | Sauvegarde | Configurations avec la VM 104 ; médias non sauvegardés |
-| Supervision | Sondes Uptime Kuma ; healthchecks Docker et Autoheal ; WUD ; notifications Ntfy sur le topic `homeflix` |
+| Supervision | [Tableau Grafana](https://monitoring.ims-world.fr/d/ims-homeflix) ; sondes Uptime Kuma ; healthchecks Docker et Autoheal ; WUD ; notifications Ntfy sur le topic `homeflix` |
 | Mise en service | Août 2026 ; deux ressources depuis le 04/11/2026 ; cross-seed depuis le 01/12/2026 |
 
 ## Fonctionnement
