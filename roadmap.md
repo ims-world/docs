@@ -31,7 +31,6 @@ Une ligne par chantier. Un chantier terminé passe dans **Réalisés**, avec un 
 | Domotique : Hue, HomeKit, téléviseurs, application mobile, clé Zigbee | Intégrations à configurer | [Home Assistant](/infrastructure/vm-home-assistant) |
 | Paperless-ngx : Tika et Gotenberg, puis import en masse | Documents Office des exports Google Drive ; environ 0,5 Go de RAM au repos | [Paperless-ngx](/services/paperless) |
 | Montage de l'extension du rack | Impression terminée | [Labrax](/infrastructure/labrax) |
-| HomeFlix : qbit_manage | Un film supprimé dans Radarr ou Sonarr reste en partage. Décompter les liens vers la bibliothèque seulement (racine `downloads/`, copies cross-seed comprises) ; traiter les 142 torrents de l'ancien tracker, sources des copies cross-seed | [HomeFlix](/services/homeflix#cross-seed) |
 
 ## À évaluer
 
@@ -54,6 +53,7 @@ Une ligne par chantier. Un chantier terminé passe dans **Réalisés**, avec un 
 
 | Date | Chantier | Page |
 | --- | --- | --- |
+| 17/12/2026 | qbit_manage : torrents sans lien vers la bibliothèque supprimés avec leurs copies cross-seed | [HomeFlix](/services/homeflix#menage-des-torrents) |
 | 16/12/2026 | Alertes Grafana en deux niveaux (topic Ntfy `CRITICAL`), quatre nouvelles règles dont l'ingestion Paperless-ngx, conteneurs du worker visibles, repères sur les tableaux | [Supervision](/services/monitoring#alertes) |
 | 16/12/2026 | Agent Alloy, relevé SMART et sonde Uptime Kuma pour le DH2300 | [ims-dh2300](/infrastructure/ims-dh2300#supervision) |
 | 16/12/2026 | PhotoPrism et rushs Insta360 sur le DH2300 (dossier `rushs`) | [PhotoPrism](/services/photoprism) |

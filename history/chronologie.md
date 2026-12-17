@@ -4,6 +4,12 @@ description: "Journal des chantiers du homelab, du plus récent au plus ancien."
 last_reviewed: "2026-11-08"
 ---
 
+<Update label="17/12/2026" description="qbit_manage">
+  - [qbit_manage](/services/homeflix#menage-des-torrents) 5.0.0 ajouté à la ressource d'acquisition : un torrent dont les fichiers n'ont plus de lien vers la bibliothèque est supprimé avec ses copies cross-seed après 7 jours de partage au total, via une corbeille de 3 jours.
+  - Simulation d'abord : 49 torrents sans lien, tous présents en bibliothèque dans une autre version sauf Lupin S02 et S04, retirés volontairement.
+  - Premier passage réel : 48 torrents supprimés, 173 Go en corbeille, aucun torrent lié à la bibliothèque touché.
+</Update>
+
 <Update label="17/12/2026" description="Recyclarr 9.1.0">
   - [Recyclarr](/services/homeflix#filtres-de-telechargement) passé de 8.8.1 à 9.1.0 : serveur permanent à la place de la tâche cron, horaire de 04:00 déplacé dans `settings.yml`, clé API générée par Coolify.
   - Configuration `recyclarr.yml` reprise sans changement ; première synchronisation sans aucune modification dans Radarr ni Sonarr.
