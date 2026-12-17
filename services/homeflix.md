@@ -9,12 +9,12 @@ app_version: "10.11.11"
 
 ## Rôle
 
-Pile de quatorze conteneurs qui va de la demande d'un film à sa lecture, sous-titres compris. Seerr reçoit la demande, Radarr ou Sonarr cherchent le fichier par Prowlarr, qBittorrent le télécharge à travers le tunnel ProtonVPN de Gluetun, Bazarr ajoute les sous-titres, puis Jellyfin le diffuse. Les fichiers terminés sont reliés à la bibliothèque par liens physiques, sans copie. cross-seed repartage ensuite ces fichiers sur les autres trackers privés, sans les retélécharger.
+Pile de quinze conteneurs qui va de la demande d'un film à sa lecture, sous-titres compris. Seerr reçoit la demande, Radarr ou Sonarr cherchent le fichier par Prowlarr, qBittorrent le télécharge à travers le tunnel ProtonVPN de Gluetun, Bazarr ajoute les sous-titres, puis Jellyfin le diffuse. Les fichiers terminés sont reliés à la bibliothèque par liens physiques, sans copie. cross-seed repartage ensuite ces fichiers sur les autres trackers privés, sans les retélécharger, et qbit_manage retire de qBittorrent ce qui a quitté la bibliothèque.
 
 La pile est répartie en deux ressources Coolify, pour que les mises à jour des outils ne coupent pas la lecture :
 
 <CardGroup cols={2}>
-  <Card color="#16A34A" title="homeflix-acquisition" icon="download">Gluetun, qBittorrent, Prowlarr, Radarr, Sonarr, Bazarr, Recyclarr, cross-seed, socket-proxy, Autoheal, exporter de métriques. Aucune exposition publique.</Card>
+  <Card color="#16A34A" title="homeflix-acquisition" icon="download">Gluetun, qBittorrent, Prowlarr, Radarr, Sonarr, Bazarr, Recyclarr, cross-seed, qbit_manage, socket-proxy, Autoheal, exporter de métriques. Aucune exposition publique.</Card>
   <Card color="#16A34A" title="homeflix-lecture" icon="play">Jellyfin et Seerr, plus un exporter de métriques interne. Seule ressource exposée publiquement.</Card>
 </CardGroup>
 
@@ -44,6 +44,8 @@ cd /data/coolify/services/hnvmipjmlpu1cn8zqxmccskr/ && sudo docker compose logs 
 cd /data/coolify/services/vbz6zfdlioijpbuegfpjsr69/ && sudo docker compose logs -f --tail=100
 # cross-seed (sans interface web)
 sudo docker logs -f --tail=100 cross-seed-hnvmipjmlpu1cn8zqxmccskr
+# qbit_manage (sans interface web)
+sudo docker logs -f --tail=100 qbit-manage-hnvmipjmlpu1cn8zqxmccskr
 ```
 
 ## Fiche
@@ -54,11 +56,11 @@ sudo docker logs -f --tail=100 cross-seed-hnvmipjmlpu1cn8zqxmccskr
 | Accès | Jellyfin : comptes natifs ; Seerr : comptes Jellyfin ; outils : tailnet et formulaires natifs |
 | Hôte | VM 104 |
 | Coolify | `homeflix-acquisition` : UUID `hnvmipjmlpu1cn8zqxmccskr` ; `homeflix-lecture` : UUID `vbz6zfdlioijpbuegfpjsr69` ; chemins `/data/coolify/services/<UUID>/` |
-| Image | Jellyfin `10.11.11`, Seerr `v3.5.2`, Radarr `7.0.3.10918-ls328`, Sonarr `4.0.20.3014-ls325`, Prowlarr `3.1.0.5799-ls170`, Bazarr `v1.6.2-ls366`, qBittorrent `5.3.1_v2.1.3-ls490`, Gluetun `v3.41.3`, Recyclarr `9.1.0`, cross-seed `6.13.10`, qbittorrent-exporter `v2.0.4`, jellyfin-exporter `v1.6.1` |
+| Image | Jellyfin `10.11.11`, Seerr `v3.5.2`, Radarr `7.0.3.10918-ls328`, Sonarr `4.0.20.3014-ls325`, Prowlarr `3.1.0.5799-ls170`, Bazarr `v1.6.2-ls366`, qBittorrent `5.3.1_v2.1.3-ls490`, Gluetun `v3.41.3`, Recyclarr `9.1.0`, cross-seed `6.13.10`, qbit_manage `v5.0.0`, qbittorrent-exporter `v2.0.4`, jellyfin-exporter `v1.6.1` |
 | Données | Configurations et bases SQLite sur la VM 104 ; médias sur le NAS (`/mnt/nas-storage/homeflix`) |
 | Sauvegarde | Configurations avec la VM 104 ; médias non sauvegardés |
 | Supervision | [Tableau Grafana](https://monitoring.ims-world.fr/d/ims-homeflix) ; [exporters Prometheus](/services/monitoring#exporters-homeflix) de qBittorrent et Jellyfin ; sondes Uptime Kuma ; healthchecks Docker et Autoheal ; WUD ; notifications Ntfy sur le topic `homeflix` |
-| Mise en service | Août 2026 ; deux ressources depuis le 04/11/2026 ; cross-seed depuis le 01/12/2026 |
+| Mise en service | Août 2026 ; deux ressources depuis le 04/11/2026 ; cross-seed depuis le 01/12/2026 ; qbit_manage depuis le 17/12/2026 |
 
 ## Fonctionnement
 
@@ -94,6 +96,7 @@ flowchart LR
   <Card color="#FF6B00" title="Gluetun" icon="shield-halved">Tunnel WireGuard ProtonVPN, coupe-circuit, redirection de port reportée automatiquement dans qBittorrent.</Card>
   <Card color="#16A34A" title="Recyclarr" icon="sliders">Profils de qualité et formats des guides TRaSH en français, synchronisés chaque jour à 04:00.</Card>
   <Card color="#16A34A" title="cross-seed" icon="share-nodes">Repartage sur les autres trackers privés les fichiers déjà présents, par liens physiques.</Card>
+  <Card color="#16A34A" title="qbit_manage" icon="broom">Supprime de qBittorrent les torrents et leurs copies cross-seed qui n'ont plus de lien vers la bibliothèque.</Card>
   <Card color="#16A34A" title="Autoheal" icon="heart-pulse">Redémarre un conteneur `unhealthy` portant le label `autoheal=true` : qBittorrent, Jellyfin.</Card>
   <Card color="#FF6B00" title="socket-proxy" icon="lock">Seul accès au socket Docker, limité à lister et redémarrer des conteneurs, pour Autoheal.</Card>
 </CardGroup>
@@ -105,7 +108,7 @@ Les deux ressources suivent la [procédure de déploiement](/procedures/deploiem
 - Jellyfin et Seerr : domaine dans le champ **Domains** de Coolify (`https://homeflix.ims-world.fr:8096`, `https://videoclub.ims-world.fr:5055`), aucun label Traefik dans le compose. CrowdSec s'applique par les points d'entrée.
 - Outils : champ **Domains** vide, routeurs dans `vpn-only.yaml`. Celui de qBittorrent pointe vers le conteneur Gluetun (port 8080), qui porte son réseau.
 
-Entre les deux ressources, les applications se joignent par le nom de service sur le réseau `coolify` : `radarr:7878`, `sonarr:8989`, `jellyfin:8096`. Dans la ressource d'acquisition, Radarr et Sonarr joignent qBittorrent par `gluetun:8080`. cross-seed n'est que sur le réseau interne `homeflix` : il joint qBittorrent par `gluetun:8080`, Prowlarr, Radarr et Sonarr par leur nom, et qBittorrent l'appelle sur `cross-seed:2468`. L'exporter de qBittorrent est sur les deux réseaux : `homeflix` pour joindre `gluetun:8080`, `coolify` pour être lu par Prometheus.
+Entre les deux ressources, les applications se joignent par le nom de service sur le réseau `coolify` : `radarr:7878`, `sonarr:8989`, `jellyfin:8096`. Dans la ressource d'acquisition, Radarr et Sonarr joignent qBittorrent par `gluetun:8080`. cross-seed n'est que sur le réseau interne `homeflix` : il joint qBittorrent par `gluetun:8080`, Prowlarr, Radarr et Sonarr par leur nom, et qBittorrent l'appelle sur `cross-seed:2468`. qbit_manage n'est aussi que sur `homeflix` et joint qBittorrent par `gluetun:8080`. L'exporter de qBittorrent est sur les deux réseaux : `homeflix` pour joindre `gluetun:8080`, `coolify` pour être lu par Prometheus.
 
 ### Filtres de téléchargement
 
@@ -170,6 +173,23 @@ curl -XPOST http://cross-seed:2468/api/webhook -H "X-Api-Key: <clé-api>" -d "in
 
 Les protections CSRF et de validation de l'en-tête Host de l'interface de qBittorrent restent actives : cross-seed s'authentifie par l'API et n'en est pas gêné.
 
+### Ménage des torrents
+
+qbit_manage passe toutes les 30 minutes. Pour chaque torrent terminé des catégories `radarr`, `sonarr` et `cross-seed-link`, il compte les liens physiques de ses fichiers hors de `downloads/` : un lien dans `downloads/` (source ou copie cross-seed) ne compte pas, seul compte un lien dans `movies/` ou `series/`. Un torrent sans lien reçoit l'étiquette `noHL`.
+
+| Règle | Valeur |
+| --- | --- |
+| Suppression | Torrent `noHL` avec au moins 7 jours de partage au total, fichiers compris |
+| Torrents sans catégorie | Jamais touchés |
+| Corbeille | `downloads/.RecycleBin`, fichiers et `.torrent` gardés 3 jours |
+| Autres torrents | Partage sans limite ; limites de qBittorrent remplacées par celles de qbit_manage |
+| Trackers en erreur | Étiquette `issue`, sans suppression |
+| Mode simulation | Variable Coolify `QBM_DRY_RUN` : `true` par défaut, `false` en service |
+
+- Les 7 jours portent sur le temps de partage total, pas sur le temps écoulé depuis la suppression dans Radarr ou Sonarr : un titre qui partage depuis plus d'une semaine part au passage suivant sa suppression. Le délai protège un téléchargement récent, pour le partage minimal des trackers privés et pour un import manuel en attente.
+- Un pack de saison reste tant qu'au moins un de ses épisodes est dans la bibliothèque.
+- Configuration dans `config/qbit-manage/config.yml`, sans secret : identifiants qBittorrent lus dans `QBIT_USER` et `QBIT_PASS`. qbit_manage y ajoute ses options par défaut au démarrage. Le dossier `BT_backup` de qBittorrent est monté en lecture seule pour copier les `.torrent` dans la corbeille.
+
 ### Sous-titres
 
 Bazarr suit les séries de Sonarr et les films de Radarr, avec le même chemin `/data` : aucune correspondance de chemins à déclarer.
@@ -224,6 +244,7 @@ Les configurations vivent sur la VM 104, dans le dossier de chaque ressource ; l
 /mnt/nas-storage/homeflix/series       bibliothèque des séries
 /mnt/nas-storage/homeflix/downloads    téléchargements de qBittorrent
 /mnt/nas-storage/homeflix/downloads/cross-seed/<tracker>   liens physiques de cross-seed
+/mnt/nas-storage/homeflix/downloads/.RecycleBin   corbeille de qbit_manage (3 jours)
 ```
 
 <Warning>
@@ -241,10 +262,15 @@ Opérations courantes, de la plus fréquente à la plus rare.
     Un fichier occupe de l'espace tant que l'un de ses liens existe.
 
     1. Radarr ou Sonarr : supprimer le fichier (lien dans `movies/` ou `series/`).
-    2. qBittorrent : supprimer le torrent en cochant **Supprimer aussi les fichiers** (lien dans `downloads/`).
-    3. qBittorrent : supprimer de même ses copies de la catégorie `cross-seed-link`, au même nom (liens dans `downloads/cross-seed/`).
+    2. Attendre : [qbit_manage](#menage-des-torrents) supprime le torrent et ses copies cross-seed au passage suivant, ou après 7 jours de partage pour un téléchargement récent. L'espace revient quand la corbeille est vidée, 3 jours plus tard.
 
     Ne jamais supprimer à la main un fichier encore suivi par qBittorrent : le torrent passe en erreur.
+  </Accordion>
+  <Accordion title="Récupérer un torrent supprimé par qbit_manage" icon="trash-arrow-up">
+    Pendant 3 jours, les fichiers et le `.torrent` restent dans `downloads/.RecycleBin`. Remettre les fichiers à leur chemin d'origine sous `downloads/`, puis ajouter le `.torrent` dans qBittorrent avec la même catégorie et le même chemin d'enregistrement : la vérification retrouve les données sans téléchargement. Réimporter ensuite le titre dans Radarr ou Sonarr, sinon il repart au passage suivant.
+  </Accordion>
+  <Accordion title="Repasser qbit_manage en simulation" icon="flask">
+    Variable `QBM_DRY_RUN` à `true` dans la ressource Coolify, puis **Deploy**. Les journaux listent alors ce qui serait supprimé, sans rien changer dans qBittorrent.
   </Accordion>
   <Accordion title="Chercher les sous-titres manquants" icon="closed-captioning">
     Bazarr : **Wanted → Series** ou **Movies**, puis **Search All**. Un titre ajouté avant l'activation du profil par défaut se rattache par **Mass Edit** (profil `FR + EN`).
