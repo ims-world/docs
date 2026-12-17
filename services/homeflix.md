@@ -9,13 +9,13 @@ app_version: "10.11.11"
 
 ## Rôle
 
-Pile de douze conteneurs qui va de la demande d'un film à sa lecture, sous-titres compris. Seerr reçoit la demande, Radarr ou Sonarr cherchent le fichier par Prowlarr, qBittorrent le télécharge à travers le tunnel ProtonVPN de Gluetun, Bazarr ajoute les sous-titres, puis Jellyfin le diffuse. Les fichiers terminés sont reliés à la bibliothèque par liens physiques, sans copie. cross-seed repartage ensuite ces fichiers sur les autres trackers privés, sans les retélécharger.
+Pile de quatorze conteneurs qui va de la demande d'un film à sa lecture, sous-titres compris. Seerr reçoit la demande, Radarr ou Sonarr cherchent le fichier par Prowlarr, qBittorrent le télécharge à travers le tunnel ProtonVPN de Gluetun, Bazarr ajoute les sous-titres, puis Jellyfin le diffuse. Les fichiers terminés sont reliés à la bibliothèque par liens physiques, sans copie. cross-seed repartage ensuite ces fichiers sur les autres trackers privés, sans les retélécharger.
 
 La pile est répartie en deux ressources Coolify, pour que les mises à jour des outils ne coupent pas la lecture :
 
 <CardGroup cols={2}>
-  <Card color="#16A34A" title="homeflix-acquisition" icon="download">Gluetun, qBittorrent, Prowlarr, Radarr, Sonarr, Bazarr, Recyclarr, cross-seed, socket-proxy, Autoheal. Aucune exposition publique.</Card>
-  <Card color="#16A34A" title="homeflix-lecture" icon="play">Jellyfin et Seerr. Seule ressource exposée publiquement.</Card>
+  <Card color="#16A34A" title="homeflix-acquisition" icon="download">Gluetun, qBittorrent, Prowlarr, Radarr, Sonarr, Bazarr, Recyclarr, cross-seed, socket-proxy, Autoheal, exporter de métriques. Aucune exposition publique.</Card>
+  <Card color="#16A34A" title="homeflix-lecture" icon="play">Jellyfin et Seerr, plus un exporter de métriques interne. Seule ressource exposée publiquement.</Card>
 </CardGroup>
 
 ## Accès
@@ -54,10 +54,10 @@ sudo docker logs -f --tail=100 cross-seed-hnvmipjmlpu1cn8zqxmccskr
 | Accès | Jellyfin : comptes natifs ; Seerr : comptes Jellyfin ; outils : tailnet et formulaires natifs |
 | Hôte | VM 104 |
 | Coolify | `homeflix-acquisition` : UUID `hnvmipjmlpu1cn8zqxmccskr` ; `homeflix-lecture` : UUID `vbz6zfdlioijpbuegfpjsr69` ; chemins `/data/coolify/services/<UUID>/` |
-| Image | Jellyfin `10.11.11`, Seerr `v3.5.2`, Radarr `7.0.3.10918-ls328`, Sonarr `4.0.20.3014-ls325`, Prowlarr `3.0.2.5780-ls169`, Bazarr `v1.6.2-ls366`, qBittorrent `5.3.0_v2.0.15-ls482`, Gluetun `v3.41.3`, Recyclarr `8.8.1`, cross-seed `6.13.9` |
+| Image | Jellyfin `10.11.11`, Seerr `v3.5.2`, Radarr `7.0.3.10918-ls328`, Sonarr `4.0.20.3014-ls325`, Prowlarr `3.0.2.5780-ls169`, Bazarr `v1.6.2-ls366`, qBittorrent `5.3.1_v2.1.3-ls490`, Gluetun `v3.41.3`, Recyclarr `8.8.1`, cross-seed `6.13.9`, qbittorrent-exporter `v2.0.4`, jellyfin-exporter `v1.6.1` |
 | Données | Configurations et bases SQLite sur la VM 104 ; médias sur le NAS (`/mnt/nas-storage/homeflix`) |
 | Sauvegarde | Configurations avec la VM 104 ; médias non sauvegardés |
-| Supervision | [Tableau Grafana](https://monitoring.ims-world.fr/d/ims-homeflix) ; sondes Uptime Kuma ; healthchecks Docker et Autoheal ; WUD ; notifications Ntfy sur le topic `homeflix` |
+| Supervision | [Tableau Grafana](https://monitoring.ims-world.fr/d/ims-homeflix) ; [exporters Prometheus](/services/monitoring#exporters-homeflix) de qBittorrent et Jellyfin ; sondes Uptime Kuma ; healthchecks Docker et Autoheal ; WUD ; notifications Ntfy sur le topic `homeflix` |
 | Mise en service | Août 2026 ; deux ressources depuis le 04/11/2026 ; cross-seed depuis le 01/12/2026 |
 
 ## Fonctionnement
@@ -105,7 +105,7 @@ Les deux ressources suivent la [procédure de déploiement](/procedures/deploiem
 - Jellyfin et Seerr : domaine dans le champ **Domains** de Coolify (`https://homeflix.ims-world.fr:8096`, `https://videoclub.ims-world.fr:5055`), aucun label Traefik dans le compose. CrowdSec s'applique par les points d'entrée.
 - Outils : champ **Domains** vide, routeurs dans `vpn-only.yaml`. Celui de qBittorrent pointe vers le conteneur Gluetun (port 8080), qui porte son réseau.
 
-Entre les deux ressources, les applications se joignent par le nom de service sur le réseau `coolify` : `radarr:7878`, `sonarr:8989`, `jellyfin:8096`. Dans la ressource d'acquisition, Radarr et Sonarr joignent qBittorrent par `gluetun:8080`. cross-seed n'est que sur le réseau interne `homeflix` : il joint qBittorrent par `gluetun:8080`, Prowlarr, Radarr et Sonarr par leur nom, et qBittorrent l'appelle sur `cross-seed:2468`.
+Entre les deux ressources, les applications se joignent par le nom de service sur le réseau `coolify` : `radarr:7878`, `sonarr:8989`, `jellyfin:8096`. Dans la ressource d'acquisition, Radarr et Sonarr joignent qBittorrent par `gluetun:8080`. cross-seed n'est que sur le réseau interne `homeflix` : il joint qBittorrent par `gluetun:8080`, Prowlarr, Radarr et Sonarr par leur nom, et qBittorrent l'appelle sur `cross-seed:2468`. L'exporter de qBittorrent est sur les deux réseaux : `homeflix` pour joindre `gluetun:8080`, `coolify` pour être lu par Prometheus.
 
 ### Filtres de téléchargement
 
