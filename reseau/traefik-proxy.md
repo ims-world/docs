@@ -165,6 +165,21 @@ http:
           - url: "http://vciwi7dolcl0hw1mffvjcfha-nginx:80"
 ```
 
+Le Nginx sert seulement `404.html` et `5xx.html` et répond 404 à tout autre chemin, sans écrire dans son journal d'erreurs. Le fichier `conf.d/default.conf` est déclaré dans Coolify (stockage du service) et monté en lecture seule sur `/etc/nginx/conf.d/default.conf` : il survit à un redéploiement. Configuration en place depuis le 16/12/2026 :
+
+```nginx
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+    location = /404.html { }
+    location = /5xx.html { }
+    location / { return 404; }
+}
+```
+
+Avec la configuration Nginx par défaut, chaque requête reçue par `catchall-error-pages` écrivait une ligne `[error]` (« directory index of "/usr/share/nginx/html/" is forbidden » pour `/`, « is not found » pour les autres chemins) et un service arrêté répondait 403. Il répond désormais 404.
+
 **Refus hors tailnet.** Un client hors tailnet qui demande un service restreint reçoit le code HTTP 403 de `vpn-only`, avec le contenu de la page 404 générique : la page n'indique pas que le service existe. Les tests en ligne de commande lisent donc un code 403 (`curl -I`), le navigateur affiche « Page non trouvée ».
 
 ## Exploitation
@@ -206,6 +221,11 @@ Chaque piège donne le symptôme observé, sa cause et la correction.
     **Cause** : le proxy a perdu la liaison avec Coolify.
 
     **Solution** : `docker restart coolify-proxy`.
+  </Accordion>
+  <Accordion title="Le Nginx des pages d'erreur reçoit les requêtes d'un service existant">
+    **Cause** : le service n'a pas de routeur à ce moment-là, et la requête tombe sur `catchall-error-pages`. Cas observés : service arrêté dans Coolify, ou redémarrage de Docker (mise à jour par `apt`, redémarrage de la VM) pendant lequel Traefik ignore un conteneur tant que son healthcheck n'est pas bon. Le client `10.0.1.28` des journaux Nginx est `coolify-proxy`.
+
+    **Solution** : rien à faire si la coupure est brève ; sinon relancer le service, ou mettre sa sonde Uptime Kuma en pause s'il est arrêté volontairement.
   </Accordion>
   <Accordion title="Tester la page 5xx sans couper un service">
     **Cause** : `docker stop` retire le routeur (on tombe sur le 404).
