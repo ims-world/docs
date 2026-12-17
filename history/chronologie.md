@@ -4,6 +4,12 @@ description: "Journal des chantiers du homelab, du plus récent au plus ancien."
 last_reviewed: "2026-11-08"
 ---
 
+<Update label="17/12/2026" description="Recyclarr 9.1.0">
+  - [Recyclarr](/services/homeflix#filtres-de-telechargement) passé de 8.8.1 à 9.1.0 : serveur permanent à la place de la tâche cron, horaire de 04:00 déplacé dans `settings.yml`, clé API générée par Coolify.
+  - Configuration `recyclarr.yml` reprise sans changement ; première synchronisation sans aucune modification dans Radarr ni Sonarr.
+  - Seul le conteneur Recyclarr redéployé, le reste de la ressource d'acquisition sans coupure.
+</Update>
+
 <Update label="17/12/2026" description="Exporters qBittorrent et Jellyfin">
   - Deux [exporters](/services/monitoring#exporters-homeflix) ajoutés à [HomeFlix](/services/homeflix) et lus par Prometheus : torrents, ratio et débits de qBittorrent, lectures et transcodages de Jellyfin.
   - Clés des trackers privés et adresses IP des utilisateurs écartées des métriques.

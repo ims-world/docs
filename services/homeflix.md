@@ -54,7 +54,7 @@ sudo docker logs -f --tail=100 cross-seed-hnvmipjmlpu1cn8zqxmccskr
 | Accès | Jellyfin : comptes natifs ; Seerr : comptes Jellyfin ; outils : tailnet et formulaires natifs |
 | Hôte | VM 104 |
 | Coolify | `homeflix-acquisition` : UUID `hnvmipjmlpu1cn8zqxmccskr` ; `homeflix-lecture` : UUID `vbz6zfdlioijpbuegfpjsr69` ; chemins `/data/coolify/services/<UUID>/` |
-| Image | Jellyfin `10.11.11`, Seerr `v3.5.2`, Radarr `7.0.3.10918-ls328`, Sonarr `4.0.20.3014-ls325`, Prowlarr `3.0.2.5780-ls169`, Bazarr `v1.6.2-ls366`, qBittorrent `5.3.1_v2.1.3-ls490`, Gluetun `v3.41.3`, Recyclarr `8.8.1`, cross-seed `6.13.9`, qbittorrent-exporter `v2.0.4`, jellyfin-exporter `v1.6.1` |
+| Image | Jellyfin `10.11.11`, Seerr `v3.5.2`, Radarr `7.0.3.10918-ls328`, Sonarr `4.0.20.3014-ls325`, Prowlarr `3.1.0.5799-ls170`, Bazarr `v1.6.2-ls366`, qBittorrent `5.3.1_v2.1.3-ls490`, Gluetun `v3.41.3`, Recyclarr `9.1.0`, cross-seed `6.13.10`, qbittorrent-exporter `v2.0.4`, jellyfin-exporter `v1.6.1` |
 | Données | Configurations et bases SQLite sur la VM 104 ; médias sur le NAS (`/mnt/nas-storage/homeflix`) |
 | Sauvegarde | Configurations avec la VM 104 ; médias non sauvegardés |
 | Supervision | [Tableau Grafana](https://monitoring.ims-world.fr/d/ims-homeflix) ; [exporters Prometheus](/services/monitoring#exporters-homeflix) de qBittorrent et Jellyfin ; sondes Uptime Kuma ; healthchecks Docker et Autoheal ; WUD ; notifications Ntfy sur le topic `homeflix` |
@@ -110,6 +110,8 @@ Entre les deux ressources, les applications se joignent par le nom de service su
 ### Filtres de téléchargement
 
 Recyclarr applique chaque nuit les profils et les formats personnalisés de Radarr et Sonarr, à partir des guides TRaSH en français (jeu de scores `french-multi-vf`). Une modification faite à la main dans Radarr ou Sonarr est écrasée au passage suivant : tout changement se fait dans `config/recyclarr/recyclarr.yml`.
+
+Depuis la version 9, Recyclarr tourne en serveur permanent : l'horaire (`0 4 * * *`, heure de Paris) est dans `config/recyclarr/settings.yml` (`server.schedule.cron`), et la clé API obligatoire vient de la variable Coolify `SERVICE_PASSWORD_64_RECYCLARR`. L'interface web et l'API (port 7982) ainsi que la santé et les métriques (port 7983) restent sur les réseaux internes, sans port publié ni routeur Traefik.
 
 | Profil | Application | Qualités | Usage |
 | --- | --- | --- | --- |
@@ -283,6 +285,14 @@ Opérations courantes, de la plus fréquente à la plus rare.
     sudo docker exec qbittorrent-hnvmipjmlpu1cn8zqxmccskr grep 'Session\\Port' /config/qBittorrent/qBittorrent.conf
     ```
     Les deux ports doivent être identiques ; l'icône de connexion de qBittorrent est alors verte.
+  </Accordion>
+  <Accordion title="Synchroniser Recyclarr à la demande" icon="sliders">
+    Aperçu, puis synchronisation, depuis la VM 104 :
+    ```bash
+    sudo docker exec recyclarr-hnvmipjmlpu1cn8zqxmccskr recyclarr sync --preview
+    sudo docker exec recyclarr-hnvmipjmlpu1cn8zqxmccskr recyclarr sync
+    ```
+    `docker compose run … sync` ne lance plus de synchronisation depuis la version 9.
   </Accordion>
   <Accordion title="Mettre à jour une image" icon="arrows-rotate">
     Changer le tag dans le compose de la ressource, puis **Deploy** dans Coolify. Ne pas utiliser la mise à jour intégrée de Radarr, Sonarr ou Prowlarr. Sauvegarder le dossier `config/<service>` avant une version majeure : la base est migrée sans retour possible.
