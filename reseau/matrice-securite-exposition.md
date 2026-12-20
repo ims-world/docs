@@ -57,6 +57,7 @@ flowchart LR
 | [Headscale](/reseau/headscale-headplane) | `vpn.ims-world.fr` | Publique | Clé de machine ou OIDC Authentik |
 | [Bark](/services/bark) | `bark.ims-world.fr` | Tailnet | Aucune ; clé de l'appareil dans l'URL |
 | [Coolify](/infrastructure/vm-coolify) | `coolify.ims-world.fr` | Tailnet | Native |
+| [Recyclarr](/services/homeflix) | `recyclarr.ims-world.fr` | Tailnet | OIDC Authentik |
 | [Headplane](/reseau/headscale-headplane) | `admin.vpn.ims-world.fr/admin` | Tailnet | OIDC Authentik |
 | [Grafana](/services/monitoring) | `monitoring.ims-world.fr` | Tailnet | OIDC Authentik |
 | [Dozzle](/services/dozzle) | `logs.ims-world.fr` | Tailnet | Forward-auth Authentik |

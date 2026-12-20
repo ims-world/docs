@@ -4,6 +4,11 @@ description: "Journal des chantiers du homelab, du plus récent au plus ancien."
 last_reviewed: "2026-11-08"
 ---
 
+<Update label="17/12/2026" description="Interface web de Recyclarr">
+  - Interface web de [Recyclarr](/services/homeflix#filtres-de-telechargement) 9.1.0 ouverte sur `recyclarr.ims-world.fr`, restreinte au tailnet, avec connexion par OIDC Authentik.
+  - Nom ajouté aux enregistrements DNS du tailnet dans Headscale, routeur ajouté à `vpn-only.yaml`.
+</Update>
+
 <Update label="17/12/2026" description="qbit_manage">
   - [qbit_manage](/services/homeflix#menage-des-torrents) 5.0.0 ajouté à la ressource d'acquisition : un torrent dont les fichiers n'ont plus de lien vers la bibliothèque est supprimé avec ses copies cross-seed après 7 jours de partage au total, via une corbeille de 3 jours.
   - Simulation d'abord : 49 torrents sans lien, tous présents en bibliothèque dans une autre version sauf Lupin S02 et S04, retirés volontairement.
