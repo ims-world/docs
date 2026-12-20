@@ -9,18 +9,18 @@ app_version: "10.11.11"
 
 ## Rôle
 
-Pile de quinze conteneurs qui va de la demande d'un film à sa lecture, sous-titres compris. Seerr reçoit la demande, Radarr ou Sonarr cherchent le fichier par Prowlarr, qBittorrent le télécharge à travers le tunnel ProtonVPN de Gluetun, Bazarr ajoute les sous-titres, puis Jellyfin le diffuse. Les fichiers terminés sont reliés à la bibliothèque par liens physiques, sans copie. cross-seed repartage ensuite ces fichiers sur les autres trackers privés, sans les retélécharger, et qbit_manage retire de qBittorrent ce qui a quitté la bibliothèque.
+Pile de seize conteneurs qui va de la demande d'un film à sa lecture, sous-titres compris. Seerr reçoit la demande, Radarr ou Sonarr cherchent le fichier par Prowlarr, qBittorrent le télécharge à travers le tunnel ProtonVPN de Gluetun, Bazarr ajoute les sous-titres, puis Jellyfin le diffuse. Les fichiers terminés sont reliés à la bibliothèque par liens physiques, sans copie. cross-seed repartage ensuite ces fichiers sur les autres trackers privés, sans les retélécharger, D3X fait de même pour le tracker V3X et y publie ce qui lui manque, et qbit_manage retire de qBittorrent ce qui a quitté la bibliothèque.
 
 La pile est répartie en deux ressources Coolify, pour que les mises à jour des outils ne coupent pas la lecture :
 
 <CardGroup cols={2}>
-  <Card color="#16A34A" title="homeflix-acquisition" icon="download">Gluetun, qBittorrent, Prowlarr, Radarr, Sonarr, Bazarr, Recyclarr, cross-seed, qbit_manage, socket-proxy, Autoheal, exporter de métriques. Aucune exposition publique.</Card>
+  <Card color="#16A34A" title="homeflix-acquisition" icon="download">Gluetun, qBittorrent, Prowlarr, Radarr, Sonarr, Bazarr, Recyclarr, cross-seed, D3X, qbit_manage, socket-proxy, Autoheal, exporter de métriques. Aucune exposition publique.</Card>
   <Card color="#16A34A" title="homeflix-lecture" icon="play">Jellyfin et Seerr, plus un exporter de métriques interne. Seule ressource exposée publiquement.</Card>
 </CardGroup>
 
 ## Accès
 
-Jellyfin et Seerr sont publics, avec leurs propres comptes. Les cinq outils de gestion, en orange, ne répondent que depuis le tailnet.
+Jellyfin et Seerr sont publics, avec leurs propres comptes. Les six outils de gestion, en orange, ne répondent que depuis le tailnet.
 
 <CardGroup cols={2}>
   <Card color="#16A34A" title="Jellyfin" icon="play" href="https://homeflix.ims-world.fr">Regarder un film ou une série. Public.</Card>
@@ -33,6 +33,7 @@ Jellyfin et Seerr sont publics, avec leurs propres comptes. Les cinq outils de g
   <Card color="#FF6B00" title="Prowlarr" icon="magnifying-glass" href="https://prowlarr.ims-world.fr">Indexeurs</Card>
   <Card color="#FF6B00" title="Bazarr" icon="closed-captioning" href="https://bazarr.ims-world.fr">Sous-titres</Card>
   <Card color="#FF6B00" title="qBittorrent" icon="download" href="https://qbit.ims-world.fr">Téléchargements</Card>
+  <Card color="#FF6B00" title="D3X" icon="share-nodes" href="https://d3x.ims-world.fr">Cross-seed et publication sur V3X</Card>
 </CardGroup>
 
 Journaux, depuis la VM 104 :
@@ -52,15 +53,15 @@ sudo docker logs -f --tail=100 qbit-manage-hnvmipjmlpu1cn8zqxmccskr
 
 | Propriété | Valeur |
 | --- | --- |
-| Domaine | `homeflix`, `videoclub` (publics) ; `radarr`, `sonarr`, `prowlarr`, `bazarr`, `qbit` (tailnet) `.ims-world.fr` |
-| Accès | Jellyfin : comptes natifs ; Seerr : comptes Jellyfin ; outils : tailnet et formulaires natifs |
+| Domaine | `homeflix`, `videoclub` (publics) ; `radarr`, `sonarr`, `prowlarr`, `bazarr`, `qbit`, `d3x` (tailnet) `.ims-world.fr` |
+| Accès | Jellyfin : comptes natifs ; Seerr : comptes Jellyfin ; outils : tailnet et formulaires natifs ; D3X : tailnet, forward-auth Authentik et jeton |
 | Hôte | VM 104 |
 | Coolify | `homeflix-acquisition` : UUID `hnvmipjmlpu1cn8zqxmccskr` ; `homeflix-lecture` : UUID `vbz6zfdlioijpbuegfpjsr69` ; chemins `/data/coolify/services/<UUID>/` |
-| Image | Jellyfin `10.11.11`, Seerr `v3.5.2`, Radarr `7.0.3.10918-ls328`, Sonarr `4.0.20.3014-ls325`, Prowlarr `3.1.0.5799-ls170`, Bazarr `v1.6.2-ls366`, qBittorrent `5.3.1_v2.1.3-ls490`, Gluetun `v3.41.3`, Recyclarr `9.1.0`, cross-seed `6.13.10`, qbit_manage `v5.0.0`, qbittorrent-exporter `v2.0.4`, jellyfin-exporter `v1.6.1` |
+| Image | Jellyfin `10.11.11`, Seerr `v3.5.2`, Radarr `7.0.3.10918-ls328`, Sonarr `4.0.20.3014-ls325`, Prowlarr `3.1.0.5799-ls170`, Bazarr `v1.6.2-ls366`, qBittorrent `5.3.1_v2.1.3-ls490`, Gluetun `v3.41.3`, Recyclarr `9.1.0`, cross-seed `6.13.10`, qbit_manage `v5.0.0`, D3X `1.1.77`, qbittorrent-exporter `v2.0.4`, jellyfin-exporter `v1.6.1` |
 | Données | Configurations et bases SQLite sur la VM 104 ; médias sur le NAS (`/mnt/nas-storage/homeflix`) |
 | Sauvegarde | Configurations avec la VM 104 ; médias non sauvegardés |
 | Supervision | [Tableau Grafana](https://monitoring.ims-world.fr/d/ims-homeflix) ; [exporters Prometheus](/services/monitoring#exporters-homeflix) de qBittorrent et Jellyfin ; sondes Uptime Kuma ; healthchecks Docker et Autoheal ; WUD ; notifications Ntfy sur le topic `homeflix` |
-| Mise en service | Août 2026 ; deux ressources depuis le 04/11/2026 ; cross-seed depuis le 01/12/2026 ; qbit_manage depuis le 17/12/2026 |
+| Mise en service | Août 2026 ; deux ressources depuis le 04/11/2026 ; cross-seed depuis le 01/12/2026 ; qbit_manage depuis le 17/12/2026 ; D3X depuis le 20/12/2026 |
 
 ## Fonctionnement
 
@@ -96,6 +97,7 @@ flowchart LR
   <Card color="#FF6B00" title="Gluetun" icon="shield-halved">Tunnel WireGuard ProtonVPN, coupe-circuit, redirection de port reportée automatiquement dans qBittorrent.</Card>
   <Card color="#16A34A" title="Recyclarr" icon="sliders">Profils de qualité et formats des guides TRaSH en français, synchronisés chaque jour à 04:00.</Card>
   <Card color="#16A34A" title="cross-seed" icon="share-nodes">Repartage sur les autres trackers privés les fichiers déjà présents, par liens physiques.</Card>
+  <Card color="#FF6B00" title="D3X" icon="share-nodes">Outil des membres de V3X : cross-seed vers V3X sur les mêmes fichiers, suivi du partage, publication des releases absentes du tracker.</Card>
   <Card color="#16A34A" title="qbit_manage" icon="broom">Supprime de qBittorrent les torrents et leurs copies cross-seed qui n'ont plus de lien vers la bibliothèque.</Card>
   <Card color="#16A34A" title="Autoheal" icon="heart-pulse">Redémarre un conteneur `unhealthy` portant le label `autoheal=true` : qBittorrent, Jellyfin.</Card>
   <Card color="#FF6B00" title="socket-proxy" icon="lock">Seul accès au socket Docker, limité à lister et redémarrer des conteneurs, pour Autoheal.</Card>
@@ -108,7 +110,7 @@ Les deux ressources suivent la [procédure de déploiement](/procedures/deploiem
 - Jellyfin et Seerr : domaine dans le champ **Domains** de Coolify (`https://homeflix.ims-world.fr:8096`, `https://videoclub.ims-world.fr:5055`), aucun label Traefik dans le compose. CrowdSec s'applique par les points d'entrée.
 - Outils : champ **Domains** vide, routeurs dans `vpn-only.yaml`. Celui de qBittorrent pointe vers le conteneur Gluetun (port 8080), qui porte son réseau.
 
-Entre les deux ressources, les applications se joignent par le nom de service sur le réseau `coolify` : `radarr:7878`, `sonarr:8989`, `jellyfin:8096`. Dans la ressource d'acquisition, Radarr et Sonarr joignent qBittorrent par `gluetun:8080`. cross-seed n'est que sur le réseau interne `homeflix` : il joint qBittorrent par `gluetun:8080`, Prowlarr, Radarr et Sonarr par leur nom, et qBittorrent l'appelle sur `cross-seed:2468`. qbit_manage n'est aussi que sur `homeflix` et joint qBittorrent par `gluetun:8080`. L'exporter de qBittorrent est sur les deux réseaux : `homeflix` pour joindre `gluetun:8080`, `coolify` pour être lu par Prometheus.
+Entre les deux ressources, les applications se joignent par le nom de service sur le réseau `coolify` : `radarr:7878`, `sonarr:8989`, `jellyfin:8096`. Dans la ressource d'acquisition, Radarr et Sonarr joignent qBittorrent par `gluetun:8080`. cross-seed n'est que sur le réseau interne `homeflix` : il joint qBittorrent par `gluetun:8080`, Prowlarr, Radarr et Sonarr par leur nom, et qBittorrent l'appelle sur `cross-seed:2468`. qbit_manage n'est aussi que sur `homeflix` et joint qBittorrent par `gluetun:8080`. D3X est sur les deux réseaux : `homeflix` pour joindre `gluetun:8080`, `coolify` pour être joint par Traefik. L'exporter de qBittorrent est sur les deux réseaux : `homeflix` pour joindre `gluetun:8080`, `coolify` pour être lu par Prometheus.
 
 ### Filtres de téléchargement
 
@@ -189,6 +191,32 @@ qbit_manage passe toutes les 30 minutes. Pour chaque torrent terminé des catég
 - Les 7 jours portent sur le temps de partage total, pas sur le temps écoulé depuis la suppression dans Radarr ou Sonarr : un titre qui partage depuis plus d'une semaine part au passage suivant sa suppression. Le délai protège un téléchargement récent, pour le partage minimal des trackers privés et pour un import manuel en attente.
 - Un pack de saison reste tant qu'au moins un de ses épisodes est dans la bibliothèque.
 - Configuration dans `config/qbit-manage/config.yml`, sans secret : identifiants qBittorrent lus dans `QBIT_USER` et `QBIT_PASS`. qbit_manage y ajoute ses options par défaut au démarrage. Le dossier `BT_backup` de qBittorrent est monté en lecture seule pour copier les `.torrent` dans la corbeille.
+
+### D3X (V3X)
+
+[D3X](https://github.com/V3x0rV3x/D3X) est l'outil des membres du tracker V3X, en mode serveur. Il remplace cross-seed pour ce tracker : V3X n'est pas déclaré dans cross-seed.
+
+| Réglage | Valeur |
+| --- | --- |
+| Interface | `https://d3x.ims-world.fr` : routeur `d3x-admin` dans `vpn-only.yaml`, forward-auth Authentik (application `d3x`, groupe `admins`), puis jeton de D3X |
+| Jeton | Variable Coolify `SERVICE_PASSWORD_64_D3X`, passée en `D3X_TOKEN` ; lien de première connexion dans les journaux du conteneur |
+| Médias | `/mnt/nas-storage/homeflix` monté en lecture seule sur `/data`, même chemin que qBittorrent : aucune correspondance de dossiers à déclarer |
+| Client | qBittorrent par `http://gluetun:8080` |
+| Clé API V3X | Droits Torznab (cross-seed) et Upload (publication), saisie dans l'interface |
+| Cross-seed | Catégorie `cross-seed-link`, étiquette `d3x` : même règle de ménage que les copies cross-seed |
+| Publications | Catégorie `v3x-upload`, étiquette `d3x-upload` : hors qbit_manage, partage sans limite |
+| Liens | Désactivés : les ajouts se font sur les fichiers d'origine |
+| Lecture | Limitée à 50 Mo/s pendant le hachage, les fichiers étant lus sur le NAS par NFS |
+| Ajout automatique | Désactivé au départ, chaque analyse relue avant ajout |
+
+- D3X n'envoie à V3X que des empreintes (chemins et tailles hachés), ajoute chaque torrent à l'arrêt et ne le démarre qu'après une vérification à 100 % par qBittorrent.
+- Un premier lot de publication se lance en simulation, relu avant toute publication réelle.
+- D3X signale les nouvelles versions sans se mettre à jour : changer le tag dans le compose, puis redéployer.
+
+```bash
+# Lien de première connexion (contient le jeton : ne pas le partager)
+sudo docker logs d3x-hnvmipjmlpu1cn8zqxmccskr 2>&1 | grep auth
+```
 
 ### Sous-titres
 

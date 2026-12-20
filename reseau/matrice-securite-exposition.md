@@ -67,6 +67,7 @@ flowchart LR
 | [Home Assistant](/infrastructure/vm-home-assistant) | `home.ims-world.fr` | Tailnet | Native |
 | [NAS DH2300](/infrastructure/ims-dh2300) | `nas.ims-world.fr` | Tailnet | Comptes UGOS |
 | [qBittorrent](/services/homeflix) | `qbit.ims-world.fr` | Tailnet | Native |
+| [D3X](/services/homeflix#d3x-v3x) | `d3x.ims-world.fr` | Tailnet | Forward-auth Authentik, puis jeton D3X |
 | [Radarr, Sonarr](/services/homeflix) | `radarr.ims-world.fr`, `sonarr.ims-world.fr` | Tailnet | Formulaire natif |
 | [Prowlarr](/services/homeflix) | `prowlarr.ims-world.fr` | Tailnet | Native |
 | [Bazarr](/services/homeflix) | `bazarr.ims-world.fr` | Tailnet | Formulaire natif |
