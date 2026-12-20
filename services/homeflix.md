@@ -54,7 +54,7 @@ sudo docker logs -f --tail=100 qbit-manage-hnvmipjmlpu1cn8zqxmccskr
 | Propriété | Valeur |
 | --- | --- |
 | Domaine | `homeflix`, `videoclub` (publics) ; `radarr`, `sonarr`, `prowlarr`, `bazarr`, `qbit`, `d3x` (tailnet) `.ims-world.fr` |
-| Accès | Jellyfin : comptes natifs ; Seerr : comptes Jellyfin ; outils : tailnet et formulaires natifs ; D3X : tailnet, forward-auth Authentik et jeton |
+| Accès | Jellyfin : comptes natifs ; Seerr : comptes Jellyfin ; outils : tailnet et formulaires natifs ; D3X : tailnet et jeton |
 | Hôte | VM 104 |
 | Coolify | `homeflix-acquisition` : UUID `hnvmipjmlpu1cn8zqxmccskr` ; `homeflix-lecture` : UUID `vbz6zfdlioijpbuegfpjsr69` ; chemins `/data/coolify/services/<UUID>/` |
 | Image | Jellyfin `10.11.11`, Seerr `v3.5.2`, Radarr `7.0.3.10918-ls328`, Sonarr `4.0.20.3014-ls325`, Prowlarr `3.1.0.5799-ls170`, Bazarr `v1.6.2-ls366`, qBittorrent `5.3.1_v2.1.3-ls490`, Gluetun `v3.41.3`, Recyclarr `9.1.0`, cross-seed `6.13.10`, qbit_manage `v5.0.0`, D3X `1.1.77`, qbittorrent-exporter `v2.0.4`, jellyfin-exporter `v1.6.1` |
@@ -198,7 +198,7 @@ qbit_manage passe toutes les 30 minutes. Pour chaque torrent terminé des catég
 
 | Réglage | Valeur |
 | --- | --- |
-| Interface | `https://d3x.ims-world.fr` : routeur `d3x-admin` dans `vpn-only.yaml`, forward-auth Authentik (application `d3x`, groupe `admins`), puis jeton de D3X |
+| Interface | `https://d3x.ims-world.fr` : routeur `d3x-admin` dans `vpn-only.yaml`, puis jeton de D3X ; pas de forward-auth, le tailnet suffit. Application `d3x` dans Authentik comme simple lien (groupe `admins`), sans fournisseur |
 | Jeton | Variable Coolify `SERVICE_PASSWORD_64_D3X`, passée en `D3X_TOKEN` ; lien de première connexion dans les journaux du conteneur |
 | Médias | `/mnt/nas-storage/homeflix` monté en lecture seule sur `/data`, même chemin que qBittorrent : aucune correspondance de dossiers à déclarer |
 | Client | qBittorrent par `http://gluetun:8080` |

@@ -6,7 +6,7 @@ last_reviewed: "2026-11-08"
 
 <Update label="20/12/2026" description="D3X">
   - [D3X](/services/homeflix#d3x-v3x) 1.1.77 ajouté à la ressource d'acquisition pour le tracker V3X : cross-seed sur les mêmes fichiers, suivi du partage et publication des releases absentes du tracker.
-  - Interface restreinte au tailnet (`d3x.ims-world.fr`, enregistrement Headscale ajouté), derrière le forward-auth Authentik et le jeton de D3X ; médias montés en lecture seule.
+  - Interface restreinte au tailnet (`d3x.ims-world.fr`, enregistrement Headscale ajouté), protégée par le jeton de D3X (pas de forward-auth) ; médias montés en lecture seule.
 </Update>
 
 <Update label="17/12/2026" description="qbit_manage">
