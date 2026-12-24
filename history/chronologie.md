@@ -4,6 +4,12 @@ description: "Journal des chantiers du homelab, du plus récent au plus ancien."
 last_reviewed: "2026-11-08"
 ---
 
+<Update label="24/12/2026" description="Outils de Grafana">
+  - Comptages des [sauvegardes](/services/monitoring#tableaux-de-bord) sur 26 h précalculés en recording rules (`ims:*`), lus par les tuiles de l'Écran, de l'Accueil et des Sauvegardes.
+  - [Historique des alertes](/services/monitoring#alertes) dans Loki (**Alerting → History**) et série `GRAFANA_ALERTS` dans Prometheus ; réglages du serveur dans `grafana.ini`, géré par le rôle `supervision` d'ims-ops. Grafana coupé environ 4 minutes pendant la mise en place (fichier illisible par le conteneur).
+  - `just update` met en silence les alertes de l'hôte et pose un repère ; `just app-update` pose un repère. Liens vers Drilldown, plugin Infinity installé.
+</Update>
+
 <Update label="23/12/2026" description="Écran du homelab et alertes Grafana">
   - Trois [tableaux](/services/monitoring#écran-du-homelab) pour l'écran bandeau 1280 × 400 du rack (état général, HomeFlix et réseau, plan du homelab en Canvas), réunis dans la playlist « Écran du homelab ».
   - Six [alertes](/services/monitoring#alertes) : CrowdSec (moteur et bouncer), Uptime Kuma muet, métriques Traefik, torrents en erreur, qBittorrent déconnecté ; alertes ordinaires coupées de 23:00 à 07:30.
