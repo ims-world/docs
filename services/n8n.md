@@ -90,7 +90,11 @@ docker exec -t $(docker ps -qf "name=postgresql-uifode0ypia57wbkyoertbxh") pg_du
 
 ## Exploitation
 
-La branche 3 est en service depuis le 17/12/2026. Sa protection SSRF bloque par défaut la plage du tailnet (`100.64.0.0/10`) : aucune exception n'est déclarée dans les variables Coolify. L'image `n8nio/runners` suit la version de n8n et se met à jour en même temps.
+La branche 3 est en service depuis le 17/12/2026. Sa protection SSRF bloque par défaut la plage du tailnet (`100.64.0.0/10`) : aucune exception n'est déclarée dans les variables Coolify, et aucun flux n'appelle un service du tailnet (constaté le 24/12/2026).
+
+<Warning>
+Un flux qui doit joindre un service du tailnet (adresse `100.64.x.x`, ou domaine restreint au tailnet) échoue tant qu'une exception n'est pas déclarée dans la configuration SSRF de n8n. Déclarer l'exception la plus étroite possible (l'hôte visé, pas toute la plage), puis redéployer.
+</Warning> L'image `n8nio/runners` suit la version de n8n et se met à jour en même temps.
 
 Si le volume d'exécutions grossit, activer l'élagage dans les variables Coolify :
 
