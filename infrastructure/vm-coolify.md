@@ -106,7 +106,7 @@ Ce qui distingue cette VM des autres hôtes du parc.
 - Mise à jour automatique de Coolify activée : la version peut changer sans intervention (passage en v4.7.13 le 24/12/2026).
 - Tailscale sans le DNS du tailnet, comme le reste du parc (corrigé le 10/11/2026, [incident](/history/incidents/2026-11-10-dns-worker-105)) : les conteneurs résolvent les domaines publics par le DNS du LAN.
 - Métriques et analyses intégrées de Coolify (Sentinel) désactivées (le conteneur `coolify-sentinel` reste démarré, mais Coolify ne collecte plus ses métriques) : la supervision passe par [Grafana](/services/monitoring). Sentinel réécrivait sa base en continu.
-- Dossier de données d'Alloy en mémoire (tmpfs, `alloy_data_tmpfs` dans ims-ops) : son tampon de métriques n'écrit plus sur le disque. Il est vidé au redémarrage de la VM.
+- Tampon de métriques d'Alloy en mémoire (tmpfs sur `/var/lib/alloy/data/prometheus.remote_write.central`, `alloy_data_tmpfs` dans ims-ops) : réécrit en continu, il n'écrit plus sur le disque et il est vidé au redémarrage de la VM. Les positions de lecture des journaux restent sur disque : en mémoire, elles étaient perdues à chaque redémarrage, et Alloy relisait alors tous les journaux (lignes rejetées par Loki comme trop anciennes, ou envoyées deux fois).
 
 ## Sauvegarde et reprise
 

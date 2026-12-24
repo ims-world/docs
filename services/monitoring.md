@@ -257,7 +257,7 @@ Chaque piège donne le symptôme observé, sa cause et la correction.
   <Accordion title="Débits ou requêtes Traefik comptés deux fois">
     **Cause** : Traefik est lu à la fois par l'agent Alloy de la VM 104 et par Prometheus ; les deux séries portent `job="traefik"`.
 
-    **Solution** : ne garder qu'une source dans la requête, par exemple `instance="coolify-proxy:8080"`.
+    **Solution** : ne garder qu'une source dans la requête, par exemple `instance="coolify-proxy:8080"`. Les histogrammes par routeur (`traefik_router_request_duration_seconds_bucket`) sont écartés par Alloy, mais toujours collectés par Prometheus.
   </Accordion>
   <Accordion title="Barre de contrôles en haut d'un tableau en mode kiosque">
     **Cause** : Grafana affiche le sélecteur de période et les interrupteurs des repères même en mode kiosque, ce qui prend une ligne sur l'écran.

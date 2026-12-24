@@ -87,7 +87,7 @@ Ce qui distingue ce conteneur des autres hôtes du parc.
 - Les stockages `pbs-ssd` et `pbs-replique` se connectent encore avec `root@pam`. Le remplacement par un utilisateur PBS limité à la sauvegarde est suivi dans la [feuille de route](/roadmap).
 - Administrer le PBS en SSH (<code>ssh cmolotkoff@{ips.pbsLan}</code>). Dans un shell ouvert par `pct enter 103`, les binaires Proxmox (`proxmox-backup-manager`, `proxmox-tape`) refusent de démarrer avec `cannot execute: required file not found`, alors qu'ils fonctionnent en SSH et par systemd. Le défaut touche aussi `pct exec`, persiste après le passage en Debian 13 et vient donc de l'hôte (constaté le 15/12/2026, cause non identifiée).
 - En cas d'erreur `namespace not found` ou `ESTALE` à la sauvegarde, le datastore ne répond plus : remonter le partage et redémarrer les services PBS (voir [Dépannage](/procedures/depannage-courant)).
-- Écarts au [socle commun](/infrastructure/socle-commun) : envoi Alloy par `10.10.10.2` ; `zfs-mount` et `zfs-share` masqués (le paquet PBS installe ZFS, inutilisable dans un conteneur).
+- Écarts au [socle commun](/infrastructure/socle-commun) : envoi Alloy par `10.10.10.2` ; `zfs-mount`, `zfs-share` et `zfs-zed` masqués (le paquet PBS installe ZFS, inutilisable dans un conteneur ; `zfs-zed` est arrivé avec PBS 4.2 et échouait depuis le 15/12/2026).
 
 ## Sauvegarde et reprise
 
