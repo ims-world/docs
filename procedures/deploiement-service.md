@@ -23,6 +23,8 @@ Pour tout nouveau service Docker sur la VM 104 ou le worker 105. Pour un hôte o
 <Steps>
   <Step title="Créer la ressource dans Coolify">
     Service Docker Compose (ou modèle Coolify), tag d'image figé. Secrets en variables d'environnement avec **Is Secret**. Conteneur attaché au réseau `coolify`.
+
+    Sur la VM 104, où la mémoire est comptée : fixer `mem_limit` sur le conteneur applicatif s'il fait des pics (traitement de fichiers, apprentissage automatique, Java), à environ deux fois le maximum observé après une semaine (tableau « Conteneurs — IMS-WORLD » de Grafana). Jamais sur une base de données : un arrêt brutal faute de mémoire risque de l'abîmer. Voir [VM 104](/infrastructure/vm-coolify#particularités).
   </Step>
   <Step title="Placer les données">
     Base de données : volume local de la VM (jamais sur NFS). Fichiers volumineux : partage du NAS (`/mnt/nas-storage` ou `/mnt/nas-hot`). Vérifier qu'aucun fichier de configuration attendu n'a été remplacé par un dossier vide (`file <chemin>`).
