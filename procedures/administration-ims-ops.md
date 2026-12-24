@@ -21,6 +21,7 @@ ims-ops est la boîte à outils d'administration du parc. Ansible décrit l'éta
 | Pool de sauvegarde PBS | La rétention et les vérifications du PBS |
 | Rapports : conformité, doublons de la médiathèque | La suppression de fichiers |
 | Mise à jour de l'image d'un service Coolify | Les healthchecks et autres réglages des composes |
+| Configuration de Prometheus, Loki et Grafana (rôle `supervision`) | Les tableaux et alertes de Grafana (modifiés dans son interface, copiés par `just grafana-export`) |
 
 Le contenu exact du socle est décrit dans [Socle commun des hôtes](/infrastructure/socle-commun).
 
