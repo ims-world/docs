@@ -54,25 +54,19 @@ sequenceDiagram
   <Step title="Rattacher l'application à l'outpost">
     **Applications → Outposts**, éditer `ak-outpost-ims-outpost`, ajouter l'application, **Update**.
   </Step>
-  <Step title="Ajouter les labels Traefik au compose">
-    Dans Coolify, compléter le compose du service :
+  <Step title="Déclarer le middleware dans le compose">
+    Dans Coolify, renseigner le champ **Domains** du service (`https://<sous-domaine>.ims-world.fr`), puis compléter son compose avec la seule définition du middleware :
 
     ```yaml
     labels:
-      - traefik.enable=true
-      - traefik.http.routers.<app>.rule=Host(`<sous-domaine>.ims-world.fr`)
-      - traefik.http.routers.<app>.entrypoints=https
-      - traefik.http.routers.<app>.tls=true
-      - traefik.http.routers.<app>.tls.certresolver=letsencrypt
-      - traefik.http.routers.<app>.middlewares=authentik-<app>@docker
       - traefik.http.middlewares.authentik-<app>.forwardauth.address=http://ak-outpost-ims-outpost:9000/outpost.goauthentik.io/auth/traefik
       - traefik.http.middlewares.authentik-<app>.forwardauth.trustForwardHeader=true
       - traefik.http.middlewares.authentik-<app>.forwardauth.authResponseHeaders=X-authentik-username,X-authentik-groups,X-authentik-email,X-authentik-name,X-authentik-uid
     ```
 
-    Laisser le champ **Domains** de Coolify vide : sinon Coolify crée un second routeur, sans forward-auth. Redéployer.
+    Coolify ajoute aux routeurs qu'il génère depuis **Domains** tout middleware défini dans les labels du service. Ne pas déclarer de routeur `traefik.http.routers.<app>.*` à la main : il double celui de Coolify, et Traefik l'écarte avec l'erreur « cannot be linked automatically with multiple Services » (constaté et corrigé sur IT-Tools et Stirling PDF le 24/12/2026). Redéployer.
 
-    Si le service est aussi restreint au tailnet, son routeur vit dans `vpn-only.yaml` et les labels sont ignorés : y ajouter le middleware avec le suffixe `@docker` (voir [Restreindre un service au tailnet](/procedures/securiser-service-vpn-only)).
+    Si le service est aussi restreint au tailnet, son routeur vit dans `vpn-only.yaml`, le champ **Domains** reste vide et le middleware y est ajouté avec le suffixe `@docker` (voir [Restreindre un service au tailnet](/procedures/securiser-service-vpn-only)).
   </Step>
   <Step title="Mettre à jour la matrice">
     Ajouter le service dans la [matrice d'exposition](/reseau/matrice-securite-exposition).
@@ -81,13 +75,14 @@ sequenceDiagram
 
 ## Vérification
 
-1. En navigation privée, ouvrir `https://<sous-domaine>.ims-world.fr` : redirection vers `auth.ims-world.fr`.
-2. Se connecter avec un compte autorisé : retour sur l'application.
-3. Se connecter avec un compte non autorisé : page d'accès refusé d'Authentik.
+1. Sur la VM 104, vérifier que le routeur généré porte le middleware : `docker inspect <conteneur> --format '{{json .Config.Labels}}' | jq -r 'to_entries[] | select(.key | test("routers.*middlewares")) | "\(.key)=\(.value)"'` doit afficher `authentik-<app>` sur le routeur `https-0-…`.
+2. En navigation privée, ouvrir `https://<sous-domaine>.ims-world.fr` : redirection vers `auth.ims-world.fr`.
+3. Se connecter avec un compte autorisé : retour sur l'application.
+4. Se connecter avec un compte non autorisé : page d'accès refusé d'Authentik.
 
 ## Retour arrière
 
-Retirer les labels du compose et redéployer ; supprimer l'application et le fournisseur dans Authentik.
+Retirer les labels du middleware du compose et redéployer ; supprimer l'application et le fournisseur dans Authentik.
 
 ## Dépannage
 
