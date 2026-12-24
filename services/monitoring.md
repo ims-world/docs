@@ -119,14 +119,22 @@ Les tableaux sont dans le dossier Grafana `default`. « Accueil — IMS-WORLD »
 | Sauvegardes — IMS-WORLD | Maison | Dernière sauvegarde par machine, durées, échecs, occupation des datastores |
 | Journaux — IMS-WORLD | Maison | Sources en erreur, lecture des lignes, volume ; filtres par machine, source, niveau et texte |
 | Système — IMS-WORLD | Maison | Processeur, mémoire, volumes, réseau, saturation et températures d'une machine au choix |
+| Écran — IMS-WORLD | Maison, [écran](#écran-du-homelab) | Tuiles d'état (pannes, hôtes muets, Internet, sauvegardes, erreurs PBS, disque, certificat, Jellyfin), machines physiques, VM et LXC, alertes en cours |
+| Écran HomeFlix et réseau — IMS-WORLD | Maison, [écran](#écran-du-homelab) | Lectures, débits de Jellyfin et du VPN, qBittorrent, espace libre des médias, latence |
+| Plan du homelab — IMS-WORLD | Maison, [écran](#écran-du-homelab) | Schéma des nœuds et de leurs machines, chacune verte ou rouge selon qu'elle répond ; processeur des nœuds |
 
-Les tableaux remplacés le 16/12/2026 sont conservés dans le dossier « Backup — anciens tableaux », dont « Node Exporter Full » (Grafana 1860), utile pour une mesure absente de « Système ».
+Les tableaux remplacés le 16/12/2026 sont conservés dans le dossier « Backup — anciens tableaux », dont « Node Exporter Full » (Grafana 1860), utile pour une mesure absente de « Système ». Ce dossier est à supprimer une fois copié dans ims-ops.
+
+Les tuiles « Services en panne », « Volume le plus plein » et « Certificat le plus proche » sont des library panels, partagés par Accueil, Services et Disques : une modification s'applique aux trois tableaux.
+
+Les tableaux et les alertes se modifient dans l'interface de Grafana. `just grafana-export`, dans le dépôt ims-ops, en écrit une copie dans `grafana/`, relue puis commitée (points de contact exclus : ils contiennent des clés).
 
 Lecture des tableaux « Système » et « Journaux » :
 
 - Dans un conteneur LXC, la charge, la pression, les débits de disque et la durée de marche sont ceux du nœud Proxmox VE. « Système » ne les affiche pas pour un LXC : choisir son nœud.
 - Le niveau d'une ligne de journal est déduit de son texte par Loki : le nombre d'erreurs est un ordre de grandeur. Les lignes d'accès de Traefik n'y sont pas comptées, car une adresse contenant « error » suffisait à les classer en erreur.
 - Des repères verticaux situent les événements : sauvegardes Proxmox VE (violet) et démarrages de machines (rouge) sur Accueil, Système, Disques et Réseau ; démarrages de conteneurs (bleu) sur Système et Conteneurs, qui couvrent déploiements, mises à jour et redémarrages. Chaque type se masque en haut du tableau.
+- « Écran HomeFlix et réseau » porte les repères de démarrage de Jellyfin, Gluetun et qBittorrent.
 - « HomeFlix » tire torrents, ratio, lectures et transcodages des [exporters](#exporters-homeflix), mesurés depuis le 17/12/2026. Les débits viennent du tunnel de Gluetun et de Traefik, l'historique des lectures des journaux de Jellyfin.
 - « Source contient » accepte une partie du nom d'un conteneur ou d'un service systemd (`forgejo`, `ssh`).
 
@@ -159,6 +167,14 @@ Les erreurs d'évaluation de Grafana (`DatasourceError`, `DatasourceNoData`) von
 | Container crash-loop | Plus de 2 redémarrages en 15 min, sur `ims-coolify` et `ims-coolify-worker` | 1 min | Ordinaire |
 | Service systemd en échec | Au moins un échec dans l'heure, sur tout hôte suivi | 1 min | Ordinaire |
 | Échec d'ingestion Paperless | Au moins une erreur d'ingestion dans l'heure | Immédiat | Ordinaire |
+| Moteur CrowdSec arrêté | Prometheus ne lit plus [CrowdSec](/reseau/crowdsec) | 5 min | Critique |
+| Blocage CrowdSec inactif | Le bouncer de Traefik n'a pas interrogé CrowdSec depuis 10 min | 5 min | Critique |
+| Uptime Kuma muet | Aucune sonde lue sur `/metrics` | 5 min | Critique |
+| Métriques Traefik absentes | Prometheus ne lit plus Traefik | 5 min | Ordinaire |
+| Torrents en erreur | Au moins un torrent `error` ou `missingFiles` dans qBittorrent | 30 min | Ordinaire |
+| qBittorrent déconnecté | qBittorrent n'est pas connecté (port de ProtonVPN non reporté, tunnel coupé) | 30 min | Ordinaire |
+
+Les règles ordinaires sont coupées de 23:00 à 07:30 (plage de silence `nuit`, heure de Paris), sauf **Disque trop chaud**. Une alerte encore active à 07:30 est envoyée à ce moment-là. Les règles critiques ne sont jamais coupées.
 
 Particularités des requêtes :
 
@@ -168,6 +184,8 @@ Particularités des requêtes :
 - **Disque bientôt plein** exige aussi une baisse sur les dernières 24 h, pour ne pas alerter après une grosse copie ponctuelle terminée.
 - **Service systemd en échec** lit dans Loki les lignes `Failed with result` de systemd. L'alerte se résout une heure après le dernier échec, même si le service reste arrêté. Sur le DH2300, `apt-daily` et `apt-daily-upgrade` sont ignorés : UGOS n'a pas de dossier `/var/lib/apt`, ces tâches Debian y échouent à chaque passage.
 - **Échec d'ingestion Paperless** lit les lignes `[ERROR] [paperless.consumer]` du conteneur ; un document en double la déclenche aussi.
+- **Blocage CrowdSec inactif** et **Uptime Kuma muet** valent 0 quand la mesure manque (`or vector(0)`) : la disparition de la source déclenche l'alerte au lieu de la résoudre.
+- **Torrents en erreur** et **qBittorrent déconnecté** restent silencieuses si l'exporter ne répond plus ; la sonde Uptime Kuma de Gluetun couvre ce cas.
 - La synchronisation vers le DH2300 n'est pas couverte : le PBS ne journalise que ses échecs.
 
 Les autres alertes du homelab ne passent pas par Grafana : échecs de sauvegarde (Proxmox VE et PBS), bannissements fail2ban, mises à jour d'images (WUD), indisponibilités (Uptime Kuma). Toutes arrivent sur le topic Ntfy `ims-alerts`, pas sur Bark.
@@ -180,6 +198,19 @@ Ces alertes dépendent toutes de la VM 104. Une coupure de courant ou d'accès I
 
 Le badge vaut « up » si les trois contrôles répondent, « down » si l'un d'eux s'est tu. Le détail par hôte est sur le tableau de bord Healthchecks.io.
 
+## Écran du homelab
+
+Un écran bandeau de 1280 × 400 pixels, fixé au rack, affiche Grafana en mode kiosque. Il est lu de près. Les tableaux qui lui sont destinés portent l'étiquette `ecran` ; la playlist « Écran du homelab » les fait défiler toutes les 2 minutes, et tout nouveau tableau portant cette étiquette y entre de lui-même.
+
+| Réglage | Valeur |
+| --- | --- |
+| Adresse | `https://monitoring.ims-world.fr/d/ims-ecran?kiosk&_dash.hideTimePicker&_dash.hideVariables&_dash.hideLinks`, ou la playlist (**Dashboards → Playlists**) |
+| Hauteur utile | 10 unités de grille Grafana (environ 370 pixels) : tuiles de 3 unités, panneaux de 7 |
+| Tuiles | Titres courts, sans description ni lien : les icônes réduisent la place du titre |
+| Compte | Compte Grafana de rôle Viewer, propre à l'écran ([feuille de route](/roadmap)) |
+
+Sur le « Plan du homelab », une machine éteinte volontairement (`lab-elo`) reste grise ; Windows (VM 102) n'a pas d'agent et reste grise en permanence. Home Assistant (VM 106) est suivie par sa sonde Uptime Kuma.
+
 ## Données et sauvegarde
 
 Prometheus et Loki sont sur le disque local de la VM 104 et sauvegardés avec elle. Une perte n'efface que l'historique.
@@ -187,6 +218,7 @@ Prometheus et Loki sont sur le disque local de la VM 104 et sauvegardés avec el
 ## Exploitation
 
 - Ajouter un hôte : le déclarer dans l'inventaire ims-ops, puis `just setup <hôte> alloy`.
+- Après une modification de tableau ou d'alerte : `just grafana-export` dans ims-ops, relire le diff, commiter.
 - Modifier les sources lues par Prometheus : elles sont dans `config/prometheus.yml`, sur la VM 104, hors d'ims-ops et de l'interface Coolify. Copier le fichier avant modification, puis le valider et le recharger sans redémarrage :
 
   ```bash
@@ -225,6 +257,16 @@ Chaque piège donne le symptôme observé, sa cause et la correction.
     **Cause** : Traefik est lu à la fois par l'agent Alloy de la VM 104 et par Prometheus ; les deux séries portent `job="traefik"`.
 
     **Solution** : ne garder qu'une source dans la requête, par exemple `instance="coolify-proxy:8080"`.
+  </Accordion>
+  <Accordion title="Barre de contrôles en haut d'un tableau en mode kiosque">
+    **Cause** : Grafana affiche le sélecteur de période et les interrupteurs des repères même en mode kiosque, ce qui prend une ligne sur l'écran.
+
+    **Solution** : ajouter `&_dash.hideTimePicker&_dash.hideVariables&_dash.hideLinks` à l'adresse.
+  </Accordion>
+  <Accordion title="Colonne coupée dans un tableau étroit">
+    **Cause** : les cellules en jauge réclament une largeur minimale ; la dernière colonne sort du panneau.
+
+    **Solution** : cellules en texte coloré et largeurs de colonnes fixées (`custom.width`).
   </Accordion>
   <Accordion title="Erreurs hwmon dans les journaux d'un conteneur LXC">
     **Cause** : capteurs inaccessibles en LXC.
