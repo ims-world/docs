@@ -79,6 +79,8 @@ Chaque hôte porte un agent Grafana Alloy qui envoie métriques et journaux à P
 | Destination | `10.10.10.2` pour les hôtes du réseau interne `vmbr1` (`ims-nas`, `ims-pbs`, `ims-coolify`), `192.168.1.52` pour les autres |
 | Étiquette `host` | Nom d'inventaire, sauf `pve` (`ms01-pve`, conservé pour l'historique des tableaux de bord) |
 | Collecteurs propres | Docker sur `ims-coolify` et le worker ; Traefik sur `ims-coolify` ; SMART (fichier texte) sur les nœuds |
+| Métriques d'Alloy | Envois vers Loki et Prometheus (réussis, abandonnés, en attente), mémoire et version de l'agent, job `integrations/self` ; adresse de Loki dans l'étiquette `endpoint` |
+| Écarté à la collecte | Taille et inodes des conteneurs (cAdvisor `disk` : lectures disque continues, aucun tableau ne s'en sert) ; histogrammes Traefik par routeur |
 
 Voir [Supervision](/services/monitoring).
 
