@@ -33,6 +33,7 @@ Jellyfin et Seerr sont publics, avec leurs propres comptes. Les six outils de ge
   <Card color="#FF6B00" title="Prowlarr" icon="magnifying-glass" href="https://prowlarr.ims-world.fr">Indexeurs</Card>
   <Card color="#FF6B00" title="Bazarr" icon="closed-captioning" href="https://bazarr.ims-world.fr">Sous-titres</Card>
   <Card color="#FF6B00" title="qBittorrent" icon="download" href="https://qbit.ims-world.fr">Téléchargements</Card>
+  <Card color="#FF6B00" title="Recyclarr" icon="sliders" href="https://recyclarr.ims-world.fr">Profils et formats, connexion par Authentik</Card>
   <Card color="#FF6B00" title="D3X" icon="share-nodes" href="https://d3x.ims-world.fr">Cross-seed et publication sur V3X</Card>
 </CardGroup>
 
@@ -116,7 +117,7 @@ Entre les deux ressources, les applications se joignent par le nom de service su
 
 Recyclarr applique chaque nuit les profils et les formats personnalisés de Radarr et Sonarr, à partir des guides TRaSH en français (jeu de scores `french-multi-vf`). Une modification faite à la main dans Radarr ou Sonarr est écrasée au passage suivant : tout changement se fait dans `config/recyclarr/recyclarr.yml`.
 
-Depuis la version 9, Recyclarr tourne en serveur permanent : l'horaire (`0 4 * * *`, heure de Paris) est dans `config/recyclarr/settings.yml` (`server.schedule.cron`), et la clé API obligatoire vient de la variable Coolify `SERVICE_PASSWORD_64_RECYCLARR`. L'interface web et l'API (port 7982) ainsi que la santé et les métriques (port 7983) restent sur les réseaux internes, sans port publié ni routeur Traefik.
+Depuis la version 9, Recyclarr tourne en serveur permanent : l'horaire (`0 4 * * *`, heure de Paris) est dans `config/recyclarr/settings.yml` (`server.schedule.cron`), et la clé API obligatoire vient de la variable Coolify `SERVICE_PASSWORD_64_RECYCLARR`. L'interface web (port 7982) est servie sur `recyclarr.ims-world.fr`, restreinte au tailnet par `vpn-only.yaml`, avec connexion par OIDC Authentik (application `recyclarr`, groupe `admins`) : variables `RECYCLARR_AUTH_OIDC_*` du compose, identifiant et secret du client dans les variables Coolify `RECYCLARR_OIDC_CLIENT_ID` et `RECYCLARR_OIDC_CLIENT_SECRET`. La santé et les métriques (port 7983) restent sur les réseaux internes.
 
 | Profil | Application | Qualités | Usage |
 | --- | --- | --- | --- |

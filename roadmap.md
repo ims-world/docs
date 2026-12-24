@@ -24,6 +24,10 @@ Une ligne par chantier. Un chantier terminé passe dans **Réalisés**, avec un 
 | --- | --- | --- |
 | Passer n8n en 3.x | Après la sortie stable (décembre 2026) : rapport de migration, protection SSRF qui bloque le tailnet, sauvegarde préalable ; passage sans retour | [n8n](/services/n8n) |
 | Passer les applications forward-auth sur l'outpost intégré d'Authentik | Retirer le socket Docker monté en `root` dans le worker. Recréer dans le provider File le routeur `/outpost.goauthentik.io/` de chaque application, en priorité élevée et avec `vpn-only` là où il s'applique | [Authentik](/services/authentik) |
+| Forgejo : archive de sauvegarde vide | Dossier `forgejo-data` vide et aucun conteneur Forgejo en marche (23/12/2026) : remettre le service en route ou le retirer de la sauvegarde de fichiers | [Forgejo](/services/forgejo), [politique de sauvegarde](/procedures/politique-sauvegardes#fichiers-des-applications) |
+| Erreurs PBS nocturnes de la sauvegarde de fichiers | Trois `connection error: not connected` par nuit, client sans erreur ; à comprendre avant de les filtrer dans les compteurs Grafana | PBS |
+| Écran du homelab : compte Viewer et mise en route | Compte Grafana dédié, navigateur en kiosque sur la playlist ; vérifier le rendu à 1280 × 400 | [Supervision](/services/monitoring#écran-du-homelab) |
+| Copier Grafana dans ims-ops, puis supprimer les anciens tableaux | Jeton Viewer pour `just grafana-export`, premier export commité, puis suppression du dossier « Backup — anciens tableaux » | [Supervision](/services/monitoring#tableaux-de-bord) |
 | Utilisateur PBS dédié pour `pbs-ssd` et `pbs-replique` | Les stockages se connectent avec `root@pam` | PBS |
 | Pare-feu Proxmox | Non activé ; règles par nœud d'abord, console ouverte pendant l'activation | Nœuds |
 | Raccorder Windows (VM 102) en RDP dans Termix | Démarrage à la demande à étudier (plugin Proxmox Power) | [Termix](/services/termix) |
@@ -53,6 +57,7 @@ Une ligne par chantier. Un chantier terminé passe dans **Réalisés**, avec un 
 
 | Date | Chantier | Page |
 | --- | --- | --- |
+| 23/12/2026 | Écran du homelab (trois tableaux et playlist), six alertes (CrowdSec, Uptime Kuma, Traefik, qBittorrent), silence de nuit des alertes ordinaires, library panels | [Supervision](/services/monitoring#écran-du-homelab) |
 | 17/12/2026 | qbit_manage : torrents sans lien vers la bibliothèque supprimés avec leurs copies cross-seed | [HomeFlix](/services/homeflix#menage-des-torrents) |
 | 16/12/2026 | Alertes Grafana en deux niveaux (topic Ntfy `CRITICAL`), quatre nouvelles règles dont l'ingestion Paperless-ngx, conteneurs du worker visibles, repères sur les tableaux | [Supervision](/services/monitoring#alertes) |
 | 16/12/2026 | Agent Alloy, relevé SMART et sonde Uptime Kuma pour le DH2300 | [ims-dh2300](/infrastructure/ims-dh2300#supervision) |
