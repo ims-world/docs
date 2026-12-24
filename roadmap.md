@@ -27,6 +27,7 @@ Une ligne par chantier. Un chantier terminé passe dans **Réalisés**, avec un 
 | Écran du homelab : compte Viewer et mise en route | Compte Grafana dédié, navigateur en kiosque sur la playlist ; vérifier le rendu à 1280 × 400 | [Supervision](/services/monitoring#écran-du-homelab) |
 | Copier Grafana dans ims-ops, puis supprimer les anciens tableaux | Jeton Viewer pour `just grafana-export`, premier export commité, puis suppression du dossier « Backup — anciens tableaux » | [Supervision](/services/monitoring#tableaux-de-bord) |
 | Utilisateur PBS dédié pour `pbs-ssd` et `pbs-replique` | Les stockages se connectent avec `root@pam` | PBS |
+| Noyau de la VM 104 | Noyau 6.8.0-155 en marche, redémarrage déjà demandé par une mise à jour : installer le 6.8.0-163 (`just update ims-coolify`), puis redémarrer depuis le LAN (la VM porte Headscale), puis vérifier `/dev/dri` et les transcodages | [VM 104](/infrastructure/vm-coolify) |
 | Pare-feu Proxmox | Non activé ; règles par nœud d'abord, console ouverte pendant l'activation | Nœuds |
 | Raccorder Windows (VM 102) en RDP dans Termix | Démarrage à la demande à étudier (plugin Proxmox Power) | [Termix](/services/termix) |
 | Renouveler la clé Headscale de `infra` | Expire le 18/10/2027 | [Headscale](/reseau/headscale-headplane) |
@@ -55,6 +56,8 @@ Une ligne par chantier. Un chantier terminé passe dans **Réalisés**, avec un 
 
 | Date | Chantier | Page |
 | --- | --- | --- |
+| 24/12/2026 | Supervision : positions des journaux d'Alloy sur disque (plus de relecture au redémarrage), métriques internes d'Alloy, collecte allégée (taille des conteneurs, histogrammes Traefik par routeur), configuration de Prometheus, Loki et Grafana gérée par ims-ops (rôle `supervision`) ; `zfs-zed` masqué sur le PBS | [Supervision](/services/monitoring#exploitation) |
+| 24/12/2026 | VM 104 : échange de 4 Go, limites mémoire (Stirling-PDF, Immich ML, CrowdSec UI, Termix), routeurs Traefik en double retirés (IT-Tools, Stirling-PDF), runners n8n alignés en 3.7.2 | [VM 104](/infrastructure/vm-coolify) |
 | 23/12/2026 | Écran du homelab (trois tableaux et playlist), six alertes (CrowdSec, Uptime Kuma, Traefik, qBittorrent), silence de nuit des alertes ordinaires, library panels | [Supervision](/services/monitoring#écran-du-homelab) |
 | 17/12/2026 | n8n 3.7.2 | [n8n](/services/n8n) |
 | 17/12/2026 | qbit_manage : torrents sans lien vers la bibliothèque supprimés avec leurs copies cross-seed | [HomeFlix](/services/homeflix#menage-des-torrents) |
