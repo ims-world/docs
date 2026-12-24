@@ -67,6 +67,7 @@ sudo fail2ban-client set sshd unbanip <ip>
 | Fuseau horaire | `Europe/Paris` |
 | Journal systemd | Persistant (`/var/log/journal`) |
 | Paquets | `curl`, `git`, `htop`, `jq`, `ncdu`, `rsync`, `bind9-dnsutils`, `bash-completion`, `acl`, `tmux` ; `qemu-guest-agent` sur les VM |
+| Échange | Fichier `/swapfile` sur les VM qui déclarent `base_swap_mb` (`ims-coolify` : 4 Go, `vm.swappiness=10`), contrôlé par `just audit`. Ailleurs, échange d'origine (partition des nœuds Proxmox, réglage des conteneurs LXC), hors ims-ops |
 | Mises à jour | Correctifs de sécurité automatiques, sans redémarrage automatique. Nœuds Proxmox mis à jour à la main, nœud par nœud |
 
 ## Supervision

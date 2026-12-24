@@ -79,7 +79,7 @@ Les `Stale file handle` répétés d'août à octobre 2026 venaient de MergerFS 
 
 | Symptôme | Cause | Solution |
 | --- | --- | --- |
-| `/dev/dri: no such file or directory` au démarrage de Jellyfin | Module `i915` absent pour le noyau démarré | `sudo apt install -y linux-modules-extra-$(uname -r) && sudo modprobe i915`, puis vérifier que `linux-modules-extra-generic` est installé ([incident du 19/08/2026](/history/incidents/2026-08-19-perte-gpu-passthrough-dev-dri)) |
+| `/dev/dri: no such file or directory` au démarrage de Jellyfin | Module `i915` absent pour le noyau démarré | `sudo apt install -y linux-modules-extra-$(uname -r) && sudo modprobe i915`, puis vérifier que `linux-generic` est installé ([incident du 19/08/2026](/history/incidents/2026-08-19-perte-gpu-passthrough-dev-dri)) |
 
 ### Supervision
 

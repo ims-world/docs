@@ -4,7 +4,7 @@ description: "VM principale des services : Coolify, Traefik, CrowdSec, Authentik
 icon: "box"
 iconType: "duotone"
 last_reviewed: "2026-11-08"
-app_version: "v4.7.6"
+app_version: "v4.7.13"
 ---
 
 import { ips } from "/snippets/variables.mdx";
@@ -19,7 +19,7 @@ La VM 104 porte presque tous les services du homelab, ainsi que Traefik, seul po
 | Nœud et VMID | `pve`, 104 |
 | Noms | Proxmox `ims-coolify` · inventaire `ims-coolify` · tailnet `ims-pve-104-coolify` |
 | OS | Ubuntu 24.04 LTS |
-| CPU et RAM | 6 cœurs · 18 Go |
+| CPU et RAM | 6 cœurs · 18 Go, échange de 4 Go (`/swapfile`, `vm.swappiness=10`, déclaré dans ims-ops) |
 | Disques | 128 Go sur `local-lvm` ; partages NFS du NAS |
 | IP LAN | `192.168.1.52` ; réseau interne `vmbr1` : `10.10.10.2` |
 | IP tailnet | <code>{ips.coolify}</code> |
@@ -31,7 +31,7 @@ La VM 104 porte presque tous les services du homelab, ainsi que Traefik, seul po
 L'orchestrateur, la couche réseau et les services.
 
 <CardGroup cols={2}>
-  <Card color="#3B82F6" title="Coolify v4.7.6" icon="cubes">
+  <Card color="#3B82F6" title="Coolify v4.7.13" icon="cubes">
     Maître : il orchestre cette VM et le [worker 105](/infrastructure/lxc-coolify-worker).
   </Card>
   <Card color="#FF6B00" title="Traefik et CrowdSec" icon="route" href="/reseau/traefik-proxy">
@@ -83,7 +83,7 @@ sudo tailscale set --snat-subnet-routes=false
 L'iGPU du MS-01 est attribuée à la VM ([ADR-008](/history/adr/adr-008-passthrough-gpu-igpu-iris-xe)), pour le transcodage de Jellyfin et PhotoPrism.
 
 <Warning>
-Le pilote `i915` vient du métapaquet `linux-modules-extra-generic`, qui doit rester installé : sans lui, une mise à jour du noyau fait disparaître `/dev/dri` au redémarrage suivant ([incident du 19/08/2026](/history/incidents/2026-08-19-perte-gpu-passthrough-dev-dri)).
+Le pilote `i915` est dans le paquet `linux-modules-extra-<version>-generic`, tiré à chaque nouveau noyau par le métapaquet `linux-generic` (dépendance de `linux-image-generic`), qui doit rester installé : sans lui, une mise à jour du noyau fait disparaître `/dev/dri` au redémarrage suivant ([incident du 19/08/2026](/history/incidents/2026-08-19-perte-gpu-passthrough-dev-dri)). Le paquet `linux-modules-extra-generic` n'existe pas sur Ubuntu 24.04. Après un redémarrage sur un nouveau noyau, vérifier `ls /dev/dri`.
 </Warning>
 
 ## Particularités
@@ -102,6 +102,8 @@ Ce qui distingue cette VM des autres hôtes du parc.
 
   Le propriétaire n'est pas modifié : Coolify vérifie ses propres permissions (utilisateur `9999`). Un **Deploy** peut remettre `/data/coolify` en `700`, ce qui annule l'accès (constaté le 17/12/2026) : relancer la première commande.
 - `cmolotkoff` est dans le groupe `docker`, ce qui équivaut à un accès root.
+- Limites mémoire (`mem_limit` dans le compose Coolify) sur les services aux pics les plus forts, environ 1,5 à 2 fois le maximum relevé sur 7 jours (24/12/2026) : Stirling PDF 1,5 Go (Stirling règle lui-même la mémoire Java d'après cette limite), Immich machine learning 2,5 Go, interface CrowdSec et Termix 1 Go. Pas de limite sur les bases de données (un arrêt brutal faute de mémoire risque de les abîmer), ni sur Immich serveur (pics de 3,2 Go pendant ses tâches de fond), ni sur les petits conteneurs. L'échange sert de filet ; `just health` signale la mémoire disponible sous 10 % et l'échange plein à 90 %. Redéployer les ressources une par une : plusieurs redéploiements simultanés ont poussé 3 Go vers l'échange le 24/12/2026.
+- Mise à jour automatique de Coolify activée : la version peut changer sans intervention (passage en v4.7.13 le 24/12/2026).
 - Tailscale sans le DNS du tailnet, comme le reste du parc (corrigé le 10/11/2026, [incident](/history/incidents/2026-11-10-dns-worker-105)) : les conteneurs résolvent les domaines publics par le DNS du LAN.
 - Métriques et analyses intégrées de Coolify (Sentinel) désactivées (le conteneur `coolify-sentinel` reste démarré, mais Coolify ne collecte plus ses métriques) : la supervision passe par [Grafana](/services/monitoring). Sentinel réécrivait sa base en continu.
 - Dossier de données d'Alloy en mémoire (tmpfs, `alloy_data_tmpfs` dans ims-ops) : son tampon de métriques n'écrit plus sur le disque. Il est vidé au redémarrage de la VM.
