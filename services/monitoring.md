@@ -220,7 +220,7 @@ Prometheus et Loki sont sur le disque local de la VM 104 et sauvegardés avec el
 
 - Ajouter un hôte : le déclarer dans l'inventaire ims-ops, puis `just setup <hôte> alloy`.
 - Après une modification de tableau ou d'alerte : `just grafana-export` dans ims-ops, relire le diff, commiter.
-- Modifier les sources lues par Prometheus : elles sont dans `config/prometheus.yml`, sur la VM 104, hors d'ims-ops et de l'interface Coolify. Copier le fichier avant modification, puis le valider et le recharger sans redémarrage :
+- Modifier les sources lues par Prometheus : elles sont dans `config/prometheus.yml`, sur la VM 104, hors d'ims-ops et de l'interface Coolify. Copier le fichier avant modification et le modifier sur place (même inode) : il est monté seul dans le conteneur, et un fichier remplacé (`mv`, éditeur qui réécrit un nouveau fichier) n'est plus vu par Prometheus. Le valider, puis le recharger sans redémarrage :
 
   ```bash
   docker exec prometheus-rrw19kmye6gng961igtzqpgw promtool check config /etc/prometheus/prometheus.yml
@@ -257,7 +257,7 @@ Chaque piège donne le symptôme observé, sa cause et la correction.
   <Accordion title="Débits ou requêtes Traefik comptés deux fois">
     **Cause** : Traefik est lu à la fois par l'agent Alloy de la VM 104 et par Prometheus ; les deux séries portent `job="traefik"`.
 
-    **Solution** : ne garder qu'une source dans la requête, par exemple `instance="coolify-proxy:8080"`. Les histogrammes par routeur (`traefik_router_request_duration_seconds_bucket`) sont écartés par Alloy, mais toujours collectés par Prometheus.
+    **Solution** : ne garder qu'une source dans la requête, par exemple `instance="coolify-proxy:8080"`. Les histogrammes par routeur (`traefik_router_request_duration_seconds_bucket`), inutilisés, sont écartés par les deux collectes (règle `metric_relabel_configs` du job `traefik` dans `prometheus.yml`).
   </Accordion>
   <Accordion title="Barre de contrôles en haut d'un tableau en mode kiosque">
     **Cause** : Grafana affiche le sélecteur de période et les interrupteurs des repères même en mode kiosque, ce qui prend une ligne sur l'écran.
