@@ -38,7 +38,11 @@ Depuis le 15/12/2026, le NAS envoie chaque nuit à 01:00 une sauvegarde de fichi
 | `paperless.pxar` | `/mnt/storage-hot/paperless` | — |
 | `forgejo.pxar` | `/mnt/storage-hot/forgejo-data` | — |
 
-Les bases de données de ces applications sont sur la VM 104, sauvegardée avec le pool. Détail de la mise en place dans [ims-nas](/infrastructure/ims-nas#sauvegarde-et-reprise).
+Les bases de données de ces applications sont sur la VM 104, sauvegardée avec le pool.
+
+Au 23/12/2026, seule l'archive `immich.pxar` contient des données (349 Gio). `paperless.pxar` ne contient qu'un fichier : Paperless-ngx n'a presque aucun document. `forgejo.pxar` est vide : le dossier l'est, et aucun conteneur Forgejo ne tourne. Le journal de `sauvegarde-fichiers` donne la taille de chaque archive (`had to backup <x> of <total>`).
+
+Chaque nuit, le PBS journalise trois `TASK ERROR: connection error: not connected` à la fin de cette sauvegarde, une par archive, alors que le client termine sans erreur. Ces lignes font monter les compteurs d'échecs de Grafana (Accueil, Sauvegardes, Écran). Détail de la mise en place dans [ims-nas](/infrastructure/ims-nas#sauvegarde-et-reprise).
 
 ### Ce qui n'est pas sauvegardé
 
