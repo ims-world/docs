@@ -42,7 +42,7 @@ Les bases de données de ces applications sont sur la VM 104, sauvegardée avec 
 
 Au 23/12/2026, seule l'archive `immich.pxar` contient des données (349 Gio). `paperless.pxar` ne contient qu'un fichier : Paperless-ngx n'a presque aucun document. `forgejo.pxar` est vide : le dossier l'est, et aucun conteneur Forgejo ne tourne. Le journal de `sauvegarde-fichiers` donne la taille de chaque archive (`had to backup <x> of <total>`).
 
-Chaque nuit, le PBS journalise trois `TASK ERROR: connection error: not connected` à la fin de cette sauvegarde, une par archive, alors que le client termine sans erreur. Ces lignes font monter les compteurs d'échecs de Grafana (Accueil, Sauvegardes, Écran). Détail de la mise en place dans [ims-nas](/infrastructure/ims-nas#sauvegarde-et-reprise).
+Chaque nuit, le PBS journalise trois `TASK ERROR: connection error: not connected`, une par archive. Elles ne viennent pas de la sauvegarde, toujours terminée sans erreur, mais des tâches de lecture (`reader`) ouvertes sur le snapshot de la veille : en mode `metadata`, le client y lit l'index des métadonnées (`.mpxar.didx`) pour ne renvoyer que les fichiers modifiés, puis coupe la connexion sans fermer la session. Le PBS classe alors la lecture en erreur. Ces lignes sont exclues des compteurs d'échecs de Grafana ; le journal du tableau « Sauvegardes » les montre toujours. Détail de la mise en place dans [ims-nas](/infrastructure/ims-nas#sauvegarde-et-reprise).
 
 ### Ce qui n'est pas sauvegardé
 

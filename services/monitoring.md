@@ -186,6 +186,7 @@ Particularités des requêtes :
 - **Échec d'ingestion Paperless** lit les lignes `[ERROR] [paperless.consumer]` du conteneur ; un document en double la déclenche aussi.
 - **Blocage CrowdSec inactif** et **Uptime Kuma muet** valent 0 quand la mesure manque (`or vector(0)`) : la disparition de la source déclenche l'alerte au lieu de la résoudre.
 - **Torrents en erreur** et **qBittorrent déconnecté** restent silencieuses si l'exporter ne répond plus ; la sonde Uptime Kuma de Gluetun couvre ce cas.
+- Les compteurs d'échecs de sauvegarde (Accueil, Sauvegardes, Écran) excluent `connection error: not connected` : chaque nuit, la [sauvegarde de fichiers du NAS](/procedures/politique-sauvegardes#fichiers-des-applications) en provoque trois sans être en échec.
 - La synchronisation vers le DH2300 n'est pas couverte : le PBS ne journalise que ses échecs.
 
 Les autres alertes du homelab ne passent pas par Grafana : échecs de sauvegarde (Proxmox VE et PBS), bannissements fail2ban, mises à jour d'images (WUD), indisponibilités (Uptime Kuma). Toutes arrivent sur le topic Ntfy `ims-alerts`, pas sur Bark.

@@ -8,7 +8,7 @@ last_reviewed: "2026-11-08"
   - Trois [tableaux](/services/monitoring#écran-du-homelab) pour l'écran bandeau 1280 × 400 du rack (état général, HomeFlix et réseau, plan du homelab en Canvas), réunis dans la playlist « Écran du homelab ».
   - Six [alertes](/services/monitoring#alertes) : CrowdSec (moteur et bouncer), Uptime Kuma muet, métriques Traefik, torrents en erreur, qBittorrent déconnecté ; alertes ordinaires coupées de 23:00 à 07:30.
   - Tuiles communes à Accueil, Services et Disques passées en library panels ; copie de Grafana dans ims-ops par `just grafana-export`.
-  - Constat en passant : archive Forgejo vide et trois erreurs PBS par nuit sur la [sauvegarde de fichiers](/procedures/politique-sauvegardes#fichiers-des-applications).
+  - Constat en passant : archive Forgejo vide sur la [sauvegarde de fichiers](/procedures/politique-sauvegardes#fichiers-des-applications). Ses trois erreurs PBS par nuit viennent des lectures du snapshot de la veille, fermées sans fin de session : exclues des compteurs de Grafana.
 </Update>
 
 <Update label="17/12/2026" description="Interface web de Recyclarr">
