@@ -136,6 +136,11 @@ Chaque piège donne le symptôme observé, sa cause et la correction.
 
     **Solution** : ne pas utiliser `firix/authentik` en acquisition Docker.
   </Accordion>
+  <Accordion title="Le bouncer Traefik ne filtre plus après un nettoyage des bouncers">
+    **Cause** : `cscli bouncers delete traefik-bouncer` supprime aussi les entrées `traefik-bouncer@<ip>` créées à chaque changement d'IP du proxy, dont celle en service (constaté le 24/12/2026). Le trafic passe (fail-open), sans filtrage.
+
+    **Solution** : supprimer une entrée par son nom complet (`traefik-bouncer@<ip>`), jamais par le nom court. Pour rétablir, recréer le bouncer avec la clé de `crowdsec.yml` : `cscli bouncers add traefik-bouncer --key <clé>`, puis vérifier `last_pull` dans `cscli bouncers list`.
+  </Accordion>
 </AccordionGroup>
 
 ## Voir aussi

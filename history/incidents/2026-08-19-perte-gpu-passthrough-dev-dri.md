@@ -18,6 +18,11 @@ last_reviewed: "2026-10-25"
 
 ---
 
+<Update label="24/12/2026" description="Correction — métapaquet du pilote i915">
+  Le paquet `linux-modules-extra-generic` cité dans cet incident n'existe pas sur Ubuntu 24.04 : son installation n'a rien fait. Le module `i915` suit les mises à jour du noyau par le métapaquet `linux-generic`, qui dépend de `linux-image-generic` puis de `linux-modules-extra-<version>-generic` (constaté le 24/12/2026). Voir [VM 104](/infrastructure/vm-coolify#gpu).
+</Update>
+
+
 ## Symptôme
 
 Après un redémarrage complet de l'infrastructure homelab, les services **HomeFlix (Jellyfin)** et **Sonarr** ont échoué au démarrage sur la VM IMS-Coolify avec le message d'erreur Docker suivant dans l'IHM Coolify et en CLI :

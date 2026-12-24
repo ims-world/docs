@@ -11,6 +11,10 @@ Accepté — 17/08/2026
 
 ---
 
+<Update label="24/12/2026" description="Correction — métapaquet du pilote i915">
+  Le paquet `linux-modules-extra-generic` cité ci-dessous n'existe pas sur Ubuntu 24.04 : son installation n'a rien fait. Le module `i915` suit les mises à jour du noyau par le métapaquet `linux-generic`, qui dépend de `linux-image-generic` puis de `linux-modules-extra-<version>-generic` (constaté le 24/12/2026). Voir [VM 104](/infrastructure/vm-coolify#gpu).
+</Update>
+
 ## Contexte
 
 Jellyfin (et dans une moindre mesure PhotoPrism) s'exécutent en conteneurs Docker à l'intérieur d'une **VM QEMU/KVM** (VM 104) — et non dans un conteneur LXC. Le passthrough GPU nécessite donc un détachement PCI complet du périphérique via **VFIO**, et non un simple montage de device passthrough (`/dev/dri`) comme ce serait le cas pour un LXC.

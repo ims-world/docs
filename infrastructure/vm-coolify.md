@@ -4,7 +4,7 @@ description: "VM principale des services : Coolify, Traefik, CrowdSec, Authentik
 icon: "box"
 iconType: "duotone"
 last_reviewed: "2026-11-08"
-app_version: "v4.7.6"
+app_version: "v4.7.12"
 ---
 
 import { ips } from "/snippets/variables.mdx";
@@ -31,7 +31,7 @@ La VM 104 porte presque tous les services du homelab, ainsi que Traefik, seul po
 L'orchestrateur, la couche réseau et les services.
 
 <CardGroup cols={2}>
-  <Card color="#3B82F6" title="Coolify v4.7.6" icon="cubes">
+  <Card color="#3B82F6" title="Coolify v4.7.12" icon="cubes">
     Maître : il orchestre cette VM et le [worker 105](/infrastructure/lxc-coolify-worker).
   </Card>
   <Card color="#FF6B00" title="Traefik et CrowdSec" icon="route" href="/reseau/traefik-proxy">
@@ -83,7 +83,7 @@ sudo tailscale set --snat-subnet-routes=false
 L'iGPU du MS-01 est attribuée à la VM ([ADR-008](/history/adr/adr-008-passthrough-gpu-igpu-iris-xe)), pour le transcodage de Jellyfin et PhotoPrism.
 
 <Warning>
-Le pilote `i915` vient du métapaquet `linux-modules-extra-generic`, qui doit rester installé : sans lui, une mise à jour du noyau fait disparaître `/dev/dri` au redémarrage suivant ([incident du 19/08/2026](/history/incidents/2026-08-19-perte-gpu-passthrough-dev-dri)).
+Le pilote `i915` est dans le paquet `linux-modules-extra-<version>-generic`, tiré à chaque nouveau noyau par le métapaquet `linux-generic` (dépendance de `linux-image-generic`), qui doit rester installé : sans lui, une mise à jour du noyau fait disparaître `/dev/dri` au redémarrage suivant ([incident du 19/08/2026](/history/incidents/2026-08-19-perte-gpu-passthrough-dev-dri)). Le paquet `linux-modules-extra-generic` n'existe pas sur Ubuntu 24.04. Après un redémarrage sur un nouveau noyau, vérifier `ls /dev/dri`.
 </Warning>
 
 ## Particularités

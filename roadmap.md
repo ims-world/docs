@@ -22,7 +22,6 @@ Une ligne par chantier. Un chantier terminé passe dans **Réalisés**, avec un 
 
 | Chantier | Pourquoi | Où |
 | --- | --- | --- |
-| Passer n8n en 3.x | Après la sortie stable (décembre 2026) : rapport de migration, protection SSRF qui bloque le tailnet, sauvegarde préalable ; passage sans retour | [n8n](/services/n8n) |
 | Passer les applications forward-auth sur l'outpost intégré d'Authentik | Retirer le socket Docker monté en `root` dans le worker. Recréer dans le provider File le routeur `/outpost.goauthentik.io/` de chaque application, en priorité élevée et avec `vpn-only` là où il s'applique | [Authentik](/services/authentik) |
 | Utilisateur PBS dédié pour `pbs-ssd` et `pbs-replique` | Les stockages se connectent avec `root@pam` | PBS |
 | Pare-feu Proxmox | Non activé ; règles par nœud d'abord, console ouverte pendant l'activation | Nœuds |
@@ -53,6 +52,7 @@ Une ligne par chantier. Un chantier terminé passe dans **Réalisés**, avec un 
 
 | Date | Chantier | Page |
 | --- | --- | --- |
+| 17/12/2026 | n8n 3.7.2 | [n8n](/services/n8n) |
 | 17/12/2026 | qbit_manage : torrents sans lien vers la bibliothèque supprimés avec leurs copies cross-seed | [HomeFlix](/services/homeflix#menage-des-torrents) |
 | 16/12/2026 | Alertes Grafana en deux niveaux (topic Ntfy `CRITICAL`), quatre nouvelles règles dont l'ingestion Paperless-ngx, conteneurs du worker visibles, repères sur les tableaux | [Supervision](/services/monitoring#alertes) |
 | 16/12/2026 | Agent Alloy, relevé SMART et sonde Uptime Kuma pour le DH2300 | [ims-dh2300](/infrastructure/ims-dh2300#supervision) |
