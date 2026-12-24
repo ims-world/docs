@@ -94,7 +94,9 @@ La branche 3 est en service depuis le 17/12/2026. Sa protection SSRF bloque par 
 
 <Warning>
 Un flux qui doit joindre un service du tailnet (adresse `100.64.x.x`, ou domaine restreint au tailnet) échoue tant qu'une exception n'est pas déclarée dans la configuration SSRF de n8n. Déclarer l'exception la plus étroite possible (l'hôte visé, pas toute la plage), puis redéployer.
-</Warning> L'image `n8nio/runners` suit la version de n8n et se met à jour en même temps.
+</Warning>
+
+L'image `n8nio/runners` suit la version de n8n et se met à jour en même temps.
 
 Si le volume d'exécutions grossit, activer l'élagage dans les variables Coolify :
 
