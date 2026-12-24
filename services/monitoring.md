@@ -129,12 +129,17 @@ Les tuiles « Services en panne », « Volume le plus plein » et « Certificat 
 
 Les tableaux et les alertes se modifient dans l'interface de Grafana. `just grafana-export`, dans le dépôt ims-ops, en écrit une copie dans `grafana/`, relue puis commitée (points de contact exclus : ils contiennent des clés).
 
+Les comptages des sauvegardes sur 26 h (réussites, échecs, machines sauvegardées) sont précalculés toutes les 5 minutes par des recording rules (groupe `enregistrements`), qui écrivent les séries `ims:sauvegardes_reussies:26h`, `ims:echecs_sauvegarde:26h` et `ims:machines_sauvegardees:26h` dans Prometheus. Les tuiles de l'Écran, de l'Accueil et des Sauvegardes les lisent au lieu d'interroger Loki à chaque rafraîchissement, et ces séries gardent un historique d'un an.
+
+Pour explorer sans écrire de requête, **Drilldown** (menu de gauche) parcourt les journaux par service avec leurs motifs de lignes (Logs) et les métriques par étiquette (Metrics). Les tableaux « Journaux » et « Système » y renvoient par un lien.
+
 Lecture des tableaux « Système » et « Journaux » :
 
 - Dans un conteneur LXC, la charge, la pression, les débits de disque et la durée de marche sont ceux du nœud Proxmox VE. « Système » ne les affiche pas pour un LXC : choisir son nœud.
 - Le niveau d'une ligne de journal est déduit de son texte par Loki : le nombre d'erreurs est un ordre de grandeur. Les lignes d'accès de Traefik n'y sont pas comptées, car une adresse contenant « error » suffisait à les classer en erreur.
 - Des repères verticaux situent les événements : sauvegardes Proxmox VE (violet) et démarrages de machines (rouge) sur Accueil, Système, Disques et Réseau ; démarrages de conteneurs (bleu) sur Système et Conteneurs, qui couvrent déploiements, mises à jour et redémarrages. Chaque type se masque en haut du tableau.
 - « Écran HomeFlix et réseau » porte les repères de démarrage de Jellyfin, Gluetun et qBittorrent.
+- Les repères orange « Opérations ims-ops » marquent les interventions d'ims-ops : mises à jour de paquets (`just update`, une plage par hôte) et d'images (`just app-update`). Sur « Système », seuls ceux de la machine choisie s'affichent.
 - « HomeFlix » tire torrents, ratio, lectures et transcodages des [exporters](#exporters-homeflix), mesurés depuis le 17/12/2026. Les débits viennent du tunnel de Gluetun et de Traefik, l'historique des lectures des journaux de Jellyfin.
 - « Source contient » accepte une partie du nom d'un conteneur ou d'un service systemd (`forgejo`, `ssh`).
 
@@ -175,6 +180,10 @@ Les erreurs d'évaluation de Grafana (`DatasourceError`, `DatasourceNoData`) von
 | qBittorrent déconnecté | qBittorrent n'est pas connecté (port de ProtonVPN non reporté, tunnel coupé) | 30 min | Ordinaire |
 
 Les règles ordinaires sont coupées de 23:00 à 07:30 (plage de silence `nuit`, heure de Paris), sauf **Disque trop chaud**. Une alerte encore active à 07:30 est envoyée à ce moment-là. Les règles critiques ne sont jamais coupées.
+
+Pendant `just update <hôte>`, ims-ops pose un silence sur les alertes de l'hôte (étiquette `host`), levé 10 minutes après la fin de la mise à jour : les redémarrages de services qu'elle provoque ne déclenchent pas d'alerte.
+
+Chaque changement d'état d'une alerte est conservé dans Loki, avec la durée de conservation des journaux : **Alerting → History** montre quelles alertes ont sonné, combien de fois et combien de temps, ce qui aide à régler un seuil trop bavard. Les alertes en cours sont aussi écrites dans Prometheus (série `GRAFANA_ALERTS`), lisible par un tableau.
 
 Particularités des requêtes :
 
@@ -220,7 +229,8 @@ Prometheus et Loki sont sur le disque local de la VM 104 et sauvegardés avec el
 
 - Ajouter un hôte : le déclarer dans l'inventaire ims-ops, puis `just setup <hôte> alloy`.
 - Après une modification de tableau ou d'alerte : `just grafana-export` dans ims-ops, relire le diff, commiter.
-- Modifier la configuration de Prometheus (sources lues), de Loki ou des sources de données de Grafana : les fichiers `config/prometheus.yml`, `config/loki.yml` et `config/grafana-datasources.yml` de la ressource sont gérés par le rôle `supervision` d'ims-ops (modèles dans `roles/supervision/templates/`, cibles et conservation dans `host_vars/ims-coolify.yml`). Modifier le dépôt, puis `just check ims-coolify supervision` (diff avec les fichiers en place) et `just setup ims-coolify supervision`. Le rôle valide chaque nouvelle version avec l'image du service, l'écrit sur place, puis fait relire Prometheus sans redémarrage ; Loki et Grafana redémarrent (quelques secondes de coupure). Ne pas modifier ces fichiers à la main : la modification est signalée comme écart, puis écrasée au prochain `just setup`. Le fichier du mot de passe d'Uptime Kuma reste hors du rôle.
+- Réglages du serveur Grafana (historique des alertes, plugins) : `config/grafana.ini`, géré par le même rôle que ci-dessous et monté par une ligne du compose. Les plugins sont installés au démarrage, à la version fixée dans `host_vars/ims-coolify.yml` (Infinity, pour interroger des API HTTP). Advisor (**Administration → Advisor**) contrôle l'instance : sources en erreur, plugins à mettre à jour, réglages à revoir.
+- Modifier la configuration de Prometheus (sources lues), de Loki ou des sources de données de Grafana : les fichiers `config/prometheus.yml`, `config/loki.yml` et `config/grafana-datasources.yml` de la ressource sont gérés par le rôle `supervision` d'ims-ops (modèles dans `roles/supervision/templates/`, cibles et conservation dans `host_vars/ims-coolify.yml`). Modifier le dépôt, puis `just check ims-coolify supervision` (diff avec les fichiers en place) et `just setup ims-coolify supervision`. Le rôle valide chaque nouvelle version avec l'image du service, l'écrit sur place, puis fait relire Prometheus sans redémarrage ; Loki et Grafana redémarrent (quelques secondes de coupure, un redémarrage par service). Ne pas modifier ces fichiers à la main : la modification est signalée comme écart, puis écrasée au prochain `just setup`. Le fichier du mot de passe d'Uptime Kuma reste hors du rôle.
 - Mettre à jour : les trois services sont dans le même compose, changer les trois tags puis redéployer une seule fois. Avant une nouvelle version de Loki, valider sa configuration avec la nouvelle image :
 
   ```bash
@@ -258,6 +268,16 @@ Chaque piège donne le symptôme observé, sa cause et la correction.
     **Cause** : Grafana affiche le sélecteur de période et les interrupteurs des repères même en mode kiosque, ce qui prend une ligne sur l'écran.
 
     **Solution** : ajouter `&_dash.hideTimePicker&_dash.hideVariables&_dash.hideLinks` à l'adresse.
+  </Accordion>
+  <Accordion title="Recording rule en erreur : remote write failed, 404">
+    **Cause** : la source Prometheus n'indiquait pas son type ; Grafana écrivait sur le chemin de Mimir au lieu de `/api/v1/write`. Même cause pour la série `GRAFANA_ALERTS`.
+
+    **Solution** : `prometheusType: Prometheus` dans la source, posé par le rôle `supervision`.
+  </Accordion>
+  <Accordion title="Grafana ne démarre plus : grafana.ini, permission denied">
+    **Cause** : Grafana lit sous l'utilisateur `472`, groupe `root`. Un fichier créé dans `config/` reçoit l'ACL par défaut du dossier, qui ne laisse rien au groupe.
+
+    **Solution** : le rôle `supervision` ouvre en lecture tout fichier qu'il crée. Pour un fichier posé à la main : `setfacl -m g::r <fichier>`.
   </Accordion>
   <Accordion title="Colonne coupée dans un tableau étroit">
     **Cause** : les cellules en jauge réclament une largeur minimale ; la dernière colonne sort du panneau.
